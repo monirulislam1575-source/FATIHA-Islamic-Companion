@@ -40,11 +40,11 @@ repo_path.write_text(repo)
 
 screen_path = project / "lib" / "screens" / "dua_amal_screen.dart"
 screen = screen_path.read_text()
-old_categories = \"\"\"  static const _categories = [
+old_categories = """  static const _categories = [
     ('সকাল', 'সকাল'), ('সন্ধ্যা', 'সন্ধ্যা'), ('ঘুমের আগে', 'ঘুমের আগে'),
     ('নামাজের পর', 'নামাজের পর'),
-  ];\"\"\"
-new_categories = \"\"\"  static const _categories = [
+  ];"""
+new_categories = """  static const _categories = [
     ('ঘুম থেকে ওঠার দোয়া', 'ঘুম থেকে ওঠার দোয়া'),
     ('সকাল ও সন্ধ্যার যিকির', 'সকাল ও সন্ধ্যার যিকির'),
     ('পাঁচ ওয়াক্ত নামাজের পরের আমল', 'পাঁচ ওয়াক্ত নামাজের পরের আমল'),
@@ -56,7 +56,7 @@ new_categories = \"\"\"  static const _categories = [
     ('সফরের দোয়া', 'সফরের দোয়া'),
     ('বিপদ, দুশ্চিন্তা ও অসুস্থতার দোয়া', 'বিপদ, দুশ্চিন্তা ও অসুস্থতার দোয়া'),
     ('দৈনন্দিন অন্যান্য সুন্নাহ ও আমল', 'দৈনন্দিন অন্যান্য সুন্নাহ ও আমল'),
-  ];\"\"\"
+  ];"""
 if old_categories not in screen:
     raise SystemExit("Expected original category list was not found; refusing to overwrite an unknown UI layout.")
 screen = screen.replace(old_categories, new_categories, 1)
