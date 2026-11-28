@@ -1,16 +1,19 @@
-# FATIHA v0.5 — Work branch
+# FATIHA v0.5 — Work status
 
-Branch: `v0.5-daily-adhkar`
-Base: `main` (v0.4 preserved)
+Branch: v0.5-daily-adhkar
+Base: main (unchanged)
 
-## Repository inspection
-The repository currently contains the v0.4 ZIP packages and a GitHub Actions workflow, but the Flutter source tree (`fatiha_android/`) is not present as tracked files on the default branch. The uploaded v0.4 source ZIP contains that Flutter project.
+## Changes committed
+- Added a separate v0.5 patch area; the main branch has not been changed.
+- Added an idempotent starter-content seed for three source-referenced adhkar:
+  - Bedtime dua — Sahih al-Bukhari 6312
+  - Dua on waking — Sahih al-Bukhari 6312
+  - Sayyid al-Istighfar — Sahih al-Bukhari 6306
+- Added a patch script that upgrades the local database version to 3, seeds only missing entries, expands search to Arabic/transliteration/source fields, and adds the waking-up category.
+- Added a dedicated v0.5 Android CI workflow. It does not contain the v0.4 workflow's audio-control source edits.
 
-## Next implementation steps
-1. Add the Flutter source tree from the v0.4 source package to this branch.
-2. Upgrade SQLite schema from version 2 to version 3 with an idempotent starter-content migration.
-3. Add source-referenced daily adhkar without deleting existing user data.
-4. Run Flutter analyze, tests, and Android debug build through GitHub Actions.
+## Data safety
+The seed checks title plus source reference before inserting, so it does not overwrite existing records or user edits. Existing user content and favorites are retained. No audio or Qibla source changes are included in the v0.5 patch.
 
-## Status
-A separate work branch has been created. No app source files have been changed yet, and no APK has been built.
+## Verification status
+The GitHub commits were accepted. Flutter analysis, tests, Android build, and device testing have not yet been confirmed. The v0.5 Actions run must complete successfully before an APK can be claimed as built.
