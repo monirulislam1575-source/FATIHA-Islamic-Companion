@@ -51,6 +51,13 @@ jobs:
           flutter create --platforms=android --org com.fatiha --project-name fatiha_islamic_companion .
           sed -i 's#gradle-[0-9.]*-all.zip#gradle-9.5.0-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
 
+      - name: Remove generated template widget test
+        working-directory: source/fatiha_android
+        shell: bash
+        run: |
+          # flutter create may add a template test for a MyApp class this app does not use.
+          rm -f test/widget_test.dart
+
       - name: Add Flutter test SDK when source tests exist
         working-directory: source/fatiha_android
         shell: bash
