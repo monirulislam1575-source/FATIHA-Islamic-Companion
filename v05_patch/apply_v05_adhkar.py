@@ -40,16 +40,25 @@ repo_path.write_text(repo)
 
 screen_path = project / "lib" / "screens" / "dua_amal_screen.dart"
 screen = screen_path.read_text()
-old_categories = """  static const _categories = [
+old_categories = \"\"\"  static const _categories = [
     ('সকাল', 'সকাল'), ('সন্ধ্যা', 'সন্ধ্যা'), ('ঘুমের আগে', 'ঘুমের আগে'),
     ('নামাজের পর', 'নামাজের পর'),
-  ];"""
-new_categories = """  static const _categories = [
-    ('সকাল', 'সকাল'), ('সন্ধ্যা', 'সন্ধ্যা'),
-    ('ঘুম থেকে ওঠা', 'ঘুম থেকে ওঠা'), ('ঘুমের আগে', 'ঘুমের আগে'),
-    ('নামাজের পর', 'নামাজের পর'), ('কুরআন', 'কুরআন'),
-  ];"""
-if old_categories in screen:
-    screen = screen.replace(old_categories, new_categories, 1)
+  ];\"\"\"
+new_categories = \"\"\"  static const _categories = [
+    ('ঘুম থেকে ওঠার দোয়া', 'ঘুম থেকে ওঠার দোয়া'),
+    ('সকাল ও সন্ধ্যার যিকির', 'সকাল ও সন্ধ্যার যিকির'),
+    ('পাঁচ ওয়াক্ত নামাজের পরের আমল', 'পাঁচ ওয়াক্ত নামাজের পরের আমল'),
+    ('মসজিদে প্রবেশ ও বের হওয়ার দোয়া', 'মসজিদে প্রবেশ ও বের হওয়ার দোয়া'),
+    ('খাবার ও পানীয়ের দোয়া', 'খাবার ও পানীয়ের দোয়া'),
+    ('অজু ও পবিত্রতার দোয়া', 'অজু ও পবিত্রতার দোয়া'),
+    ('ঘুমানোর আগের আমল', 'ঘুমানোর আগের আমল'),
+    ('ঘর থেকে বের হওয়া ও ঘরে প্রবেশের দোয়া', 'ঘর থেকে বের হওয়া ও ঘরে প্রবেশের দোয়া'),
+    ('সফরের দোয়া', 'সফরের দোয়া'),
+    ('বিপদ, দুশ্চিন্তা ও অসুস্থতার দোয়া', 'বিপদ, দুশ্চিন্তা ও অসুস্থতার দোয়া'),
+    ('দৈনন্দিন অন্যান্য সুন্নাহ ও আমল', 'দৈনন্দিন অন্যান্য সুন্নাহ ও আমল'),
+  ];\"\"\"
+if old_categories not in screen:
+    raise SystemExit("Expected original category list was not found; refusing to overwrite an unknown UI layout.")
+screen = screen.replace(old_categories, new_categories, 1)
 screen_path.write_text(screen)
-print("Applied v0.5 seed migration, expanded search fields, and daily-adhkar categories.")
+print("Applied v0.5 seed migration, expanded search fields, and all 11 requested dua/amal categories.")
