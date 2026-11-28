@@ -60,5 +60,15 @@ new_categories = """  static const _categories = [
 if old_categories not in screen:
     raise SystemExit("Expected original category list was not found; refusing to overwrite an unknown UI layout.")
 screen = screen.replace(old_categories, new_categories, 1)
+
+# Repair the audio button's Align/TextButton.icon closing parentheses in the
+# v0.4 source package before Flutter analysis.
+old_audio = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন')),\\n"
+new_audio = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন'))),\\n"
+if old_audio in screen:
+    screen = screen.replace(old_audio, new_audio, 1)
+elif new_audio not in screen:
+    raise SystemExit("Could not locate the audio button closing-parenthesis pattern; refusing to continue.")
+
 screen_path.write_text(screen)
-print("Applied v0.5 seed migration, expanded search fields, and all 11 requested dua/amal categories.")
+print("Applied v0.5 seed migration, expanded search fields, all 11 requested categories, and audio widget syntax fix.")
