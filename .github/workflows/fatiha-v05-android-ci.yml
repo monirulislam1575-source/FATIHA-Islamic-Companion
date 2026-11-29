@@ -70,6 +70,12 @@ jobs:
         working-directory: source/fatiha_android
         run: flutter pub get
 
+      - name: Show Dua Amal syntax context
+        working-directory: source/fatiha_android
+        shell: bash
+        run: |
+          echo '--- dua_amal_screen.dart lines 225-250 ---'
+          nl -ba lib/screens/dua_amal_screen.dart | sed -n '225,250p'
       - name: Analyze Flutter source
         working-directory: source/fatiha_android
         shell: bash
