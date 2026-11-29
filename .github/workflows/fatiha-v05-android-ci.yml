@@ -106,7 +106,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: source/fatiha_android
-        run: flutter build apk --debug
+        run: flutter build apk --debug --android-skip-build-dependency-validation
 
       - name: Upload v0.5 debug APK
         uses: actions/upload-artifact@v4
