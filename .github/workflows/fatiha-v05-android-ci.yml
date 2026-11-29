@@ -50,7 +50,10 @@ jobs:
       - name: Apply v0.5 dua and amal updates
         run: python3 v05_patch/apply_v05_adhkar.py
 
-      - name: Apply v0.6 Fadilat feature\n        run: python3 v05_patch/apply_v06_fadilat.py\n\n      - name: Collect v0.6 implementation context
+      - name: Apply v0.6 Fadilat feature
+        run: python3 v05_patch/apply_v06_fadilat.py
+
+      - name: Collect v0.6 implementation context
         working-directory: source/fatiha_android
         shell: bash
         run: |
