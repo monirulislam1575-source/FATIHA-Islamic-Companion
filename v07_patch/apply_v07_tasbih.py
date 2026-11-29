@@ -40,25 +40,43 @@ class _TasbihCounterScreenState extends State<TasbihCounterScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
+  String? _dbMessage;
+
   Future<void> _load() async {
-    final db = await LocalDatabase.instance.database;
-    final rows = await db.query('tasbih_daily', where: 'day_key = ?', whereArgs: [_dayKey()], limit: 1);
-    final history = await db.query('tasbih_daily', orderBy: 'day_key DESC', limit: 7);
-    if (!mounted) return;
-    setState(() {
-      _count = rows.isEmpty ? 0 : (rows.first['count'] as int? ?? 0);
-      _history = history;
-      _loading = false;
-    });
+    try {
+      final db = await LocalDatabase.instance.database;
+      await db.execute('''CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)''');
+      final rows = await db.query('tasbih_daily', where: 'day_key = ?', whereArgs: [_dayKey()], limit: 1);
+      final history = await db.query('tasbih_daily', orderBy: 'day_key DESC', limit: 7);
+      if (!mounted) return;
+      setState(() {
+        _count = rows.isEmpty ? 0 : (rows.first['count'] as int? ?? 0);
+        _history = history;
+        _loading = false;
+        _dbMessage = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _dbMessage = 'গণনা সংরক্ষণের ডেটাবেস চালু করা যায়নি। আবার চেষ্টা করুন।';
+      });
+    }
   }
 
   Future<void> _save(int next) async {
     final value = next < 0 ? 0 : next;
-    final db = await LocalDatabase.instance.database;
-    await db.insert('tasbih_daily', {
-      'day_key': _dayKey(), 'count': value, 'updated_at': DateTime.now().toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-    await _load();
+    try {
+      final db = await LocalDatabase.instance.database;
+      await db.execute('''CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)''');
+      await db.insert('tasbih_daily', {
+        'day_key': _dayKey(), 'count': value, 'updated_at': DateTime.now().toIso8601String(),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _dbMessage = 'গণনা সংরক্ষণ হয়নি। আবার চেষ্টা করুন।'; });
+    }
   }
 
   Future<void> _reset() async {
@@ -84,6 +102,10 @@ class _TasbihCounterScreenState extends State<TasbihCounterScreen> {
     ]),
     body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.all(20), children: [
+        if (_dbMessage != null) Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(_dbMessage!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
+        ),
         Card(child: Padding(padding: const EdgeInsets.all(22), child: Column(children: [
           const Text('আজকের যিকির গণনা', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: FatihaColors.emerald)),
           const SizedBox(height: 18),
