@@ -1,0 +1,3 @@
+# Temporary source inspection marker for the v0.6 build workflow.
+# The workflow uploads the relevant database, repository, and UI source files
+# so the new fadilat field can be integrated without guessing the app schema.
