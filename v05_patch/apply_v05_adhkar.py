@@ -61,14 +61,14 @@ if old_categories not in screen:
     raise SystemExit("Expected original category list was not found; refusing to overwrite an unknown UI layout.")
 screen = screen.replace(old_categories, new_categories, 1)
 
-# Repair the audio button's Align/TextButton.icon closing parentheses in the
-# v0.4 source package before Flutter analysis.
-old_audio = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন')),\\n"
-new_audio = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন'))),\\n"
-if old_audio in screen:
-    screen = screen.replace(old_audio, new_audio, 1)
-elif new_audio not in screen:
-    print("Audio syntax pattern differs from expected source; continuing to Flutter analyzer for exact diagnostics.")
+# Repair the missing Align closing parenthesis around the audio button.
+# Match only the unique Bengali button label, independent of line endings.
+audio_tail = "'অডিও শুনুন')),"
+fixed_audio_tail = "'অডিও শুনুন'))),"
+if audio_tail in screen:
+    screen = screen.replace(audio_tail, fixed_audio_tail, 1)
+elif fixed_audio_tail not in screen:
+    raise SystemExit("Could not locate the audio button label for syntax repair.")
 
 screen_path.write_text(screen)
 print("Applied v0.5 seed migration, expanded search fields, all 11 requested categories, and audio widget syntax fix.")
