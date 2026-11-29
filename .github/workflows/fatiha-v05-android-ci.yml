@@ -68,6 +68,12 @@ jobs:
           cp lib/repositories/content_repository.dart /tmp/v06-context/content_repository.dart
           cp lib/models/islamic_content.dart /tmp/v06-context/islamic_content.dart
           grep -R "CREATE TABLE.*islamic_content\\|islamic_content" -n lib/data lib 2>/dev/null | head -100 > /tmp/v06-context/schema-search.txt
+          mkdir -p /tmp/v06-context/fingerprint
+          grep -R -n -i "fingerprint" lib --include='*.dart' > /tmp/v06-context/fingerprint-search.txt || true
+          while IFS= read -r file; do
+            [ -f "$file" ] && cp --parents "$file" /tmp/v06-context/fingerprint/
+          done < <(grep -R -l -i "fingerprint" lib --include='*.dart' || true)
+          find lib -maxdepth 2 -type f -name '*.dart' | sort > /tmp/v06-context/dart-files.txt
       - name: Upload v0.6 implementation context
         uses: actions/upload-artifact@v4
         with:
