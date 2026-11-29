@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v0.5-daily-adhkar
+      - v0.6-fadilat
     paths:
       - 'v05_patch/**'
       - '.github/workflows/fatiha-v05-android-ci.yml'
