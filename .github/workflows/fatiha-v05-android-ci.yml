@@ -45,6 +45,22 @@ jobs:
       - name: Apply v0.5 dua and amal updates
         run: python3 v05_patch/apply_v05_adhkar.py
 
+      - name: Collect v0.6 implementation context
+        working-directory: source/fatiha_android
+        shell: bash
+        run: |
+          mkdir -p /tmp/v06-context
+          cp lib/data/local_database.dart /tmp/v06-context/local_database.dart
+          cp lib/screens/dua_amal_screen.dart /tmp/v06-context/dua_amal_screen.dart
+          cp lib/repositories/content_repository.dart /tmp/v06-context/content_repository.dart
+          grep -R "CREATE TABLE.*islamic_content\|islamic_content" -n lib/data lib 2>/dev/null | head -100 > /tmp/v06-context/schema-search.txt
+      - name: Upload v0.6 implementation context
+        uses: actions/upload-artifact@v4
+        with:
+          name: FATIHA-v0.6-source-context
+          path: /tmp/v06-context/
+          retention-days: 3
+
       - name: Generate Android build wrapper
         working-directory: source/fatiha_android
         shell: bash
