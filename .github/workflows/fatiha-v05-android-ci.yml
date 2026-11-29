@@ -37,7 +37,11 @@ jobs:
       - name: Download and verify v0.4 source package
         shell: bash
         run: |
-          curl --fail --location --retry 3 --output source-package.zip 'https://drive.google.com/uc?export=download&id=1vdFDIypW65_MEy5ixLKzMXrwmqQNuJEI'
+          if [ -f FATIHA_v0.4_Cloud_Build_Package.zip ]; then
+            cp FATIHA_v0.4_Cloud_Build_Package.zip source-package.zip
+          else
+            curl --fail --location --retry 3 --output source-package.zip 'https://drive.google.com/uc?export=download&id=1vdFDIypW65_MEy5ixLKzMXrwmqQNuJEI'
+          fi
           unzip -tq source-package.zip
           mkdir -p source
           unzip -q source-package.zip -d source
