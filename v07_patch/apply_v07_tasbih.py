@@ -45,7 +45,7 @@ class _TasbihCounterScreenState extends State<TasbihCounterScreen> {
   Future<void> _load() async {
     try {
       final db = await LocalDatabase.instance.database;
-      await db.execute('''CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)''');
+      await db.execute('CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)');
       final rows = await db.query('tasbih_daily', where: 'day_key = ?', whereArgs: [_dayKey()], limit: 1);
       final history = await db.query('tasbih_daily', orderBy: 'day_key DESC', limit: 7);
       if (!mounted) return;
@@ -68,7 +68,7 @@ class _TasbihCounterScreenState extends State<TasbihCounterScreen> {
     final value = next < 0 ? 0 : next;
     try {
       final db = await LocalDatabase.instance.database;
-      await db.execute('''CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)''');
+      await db.execute('CREATE TABLE IF NOT EXISTS tasbih_daily (day_key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)');
       await db.insert('tasbih_daily', {
         'day_key': _dayKey(), 'count': value, 'updated_at': DateTime.now().toIso8601String(),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
