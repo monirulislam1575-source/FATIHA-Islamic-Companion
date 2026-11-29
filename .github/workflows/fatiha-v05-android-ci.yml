@@ -1,4 +1,4 @@
-name: FATIHA v0.5 Android CI
+name: FATIHA v0.6 Android CI
 
 on:
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
       - name: Apply v0.5 dua and amal updates
         run: python3 v05_patch/apply_v05_adhkar.py
 
-      - name: Collect v0.6 implementation context
+      - name: Apply v0.6 Fadilat feature\n        run: python3 v05_patch/apply_v06_fadilat.py\n\n      - name: Collect v0.6 implementation context
         working-directory: source/fatiha_android
         shell: bash
         run: |
@@ -111,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: FATIHA-v0.5-analyzer-log
+          name: FATIHA-v0.6-analyzer-log
           path: source/fatiha_android/analyze.log
           if-no-files-found: ignore
           retention-days: 7
@@ -130,10 +130,10 @@ jobs:
         working-directory: source/fatiha_android
         run: flutter build apk --debug
 
-      - name: Upload v0.5 debug APK
+      - name: Upload v0.6 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: FATIHA-v0.5-debug-apk
+          name: FATIHA-v0.6-debug-apk
           path: source/fatiha_android/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
