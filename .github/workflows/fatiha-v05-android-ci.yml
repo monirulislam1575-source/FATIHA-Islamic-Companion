@@ -29,6 +29,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.5'
           channel: stable
           cache: true
 
@@ -49,7 +50,7 @@ jobs:
         shell: bash
         run: |
           flutter create --platforms=android --org com.fatiha --project-name fatiha_islamic_companion .
-          sed -i 's#gradle-[0-9.]*-all.zip#gradle-9.5.0-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's#gradle-[0-9.]*-all.zip#gradle-8.12.1-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Remove generated template widget test
         working-directory: source/fatiha_android
@@ -106,7 +107,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: source/fatiha_android
-        run: flutter build apk --debug --android-skip-build-dependency-validation
+        run: flutter build apk --debug
 
       - name: Upload v0.5 debug APK
         uses: actions/upload-artifact@v4
