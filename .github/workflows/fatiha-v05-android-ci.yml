@@ -1,4 +1,4 @@
-name: FATIHA v0.6 Android CI
+name: FATIHA v0.7 Android CI
 
 on:
   workflow_dispatch:
@@ -6,8 +6,10 @@ on:
     branches:
       - v0.5-daily-adhkar
       - v0.6-fadilat
+      - v0.7-development
     paths:
       - 'v05_patch/**'
+      - 'v07_patch/**'
       - '.github/workflows/fatiha-v05-android-ci.yml'
 
 permissions:
@@ -52,6 +54,9 @@ jobs:
 
       - name: Apply v0.6 Fadilat feature
         run: python3 v05_patch/apply_v06_fadilat.py
+
+      - name: Apply v0.7 Digital Tasbih counter
+        run: python3 v07_patch/apply_v07_tasbih.py
 
       - name: Collect v0.6 implementation context
         working-directory: source/fatiha_android
@@ -114,7 +119,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: FATIHA-v0.6-analyzer-log
+          name: FATIHA-v0.7-analyzer-log
           path: source/fatiha_android/analyze.log
           if-no-files-found: ignore
           retention-days: 7
@@ -136,7 +141,7 @@ jobs:
       - name: Upload v0.6 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: FATIHA-v0.6-debug-apk
+          name: FATIHA-v0.7-debug-apk
           path: source/fatiha_android/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
