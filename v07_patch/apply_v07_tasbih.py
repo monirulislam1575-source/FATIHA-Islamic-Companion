@@ -16,6 +16,7 @@ s = s.replace(upgrade, upgrade + "        if (oldVersion < 5) {\n          await
 f.write_text(s)
 
 counter = r'''import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
 import '../data/local_database.dart';
 import '../theme/app_theme.dart';
 
