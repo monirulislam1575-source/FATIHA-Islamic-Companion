@@ -72,6 +72,11 @@ for title, virtue in virtues.items():
     needle = "      'title_bn': '" + title + "',\n"
     assert needle in s, "Missing seed record: " + title
     s = s.replace(needle, needle + "      'fadilat_bn': '" + virtue + "',\n", 1)
+
+# Match legacy rows by title only: older versions may format source references differently.
+s = s.replace("where: 'title_bn = ? AND source_reference = ?',", "where: 'title_bn = ?',", 1)
+s = s.replace("whereArgs: [item['title_bn'], item['source_reference']],", "whereArgs: [item['title_bn']],", 1)
+
 old = """    if (existing.isEmpty) {
       await db.insert('islamic_content', {
         ...item,
@@ -91,8 +96,8 @@ new = """    if (existing.isEmpty) {
       });
     } else if ((item['fadilat_bn'] ?? '').isNotEmpty) {
       await db.update('islamic_content', {'fadilat_bn': item['fadilat_bn']},
-        where: 'title_bn = ? AND source_reference = ? AND (fadilat_bn IS NULL OR fadilat_bn = ?)',
-        whereArgs: [item['title_bn'], item['source_reference'], '']);
+        where: 'title_bn = ? AND (fadilat_bn IS NULL OR fadilat_bn = ?)',
+        whereArgs: [item['title_bn'], '']);
     }"""
 assert old in s, "Seed insertion block changed; refusing unsafe update"
 s = s.replace(old, new, 1)
