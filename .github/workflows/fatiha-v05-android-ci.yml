@@ -58,7 +58,8 @@ jobs:
           cp lib/data/local_database.dart /tmp/v06-context/local_database.dart
           cp lib/screens/dua_amal_screen.dart /tmp/v06-context/dua_amal_screen.dart
           cp lib/repositories/content_repository.dart /tmp/v06-context/content_repository.dart
-          grep -R "CREATE TABLE.*islamic_content\|islamic_content" -n lib/data lib 2>/dev/null | head -100 > /tmp/v06-context/schema-search.txt
+          cp lib/models/islamic_content.dart /tmp/v06-context/islamic_content.dart
+          grep -R "CREATE TABLE.*islamic_content\\|islamic_content" -n lib/data lib 2>/dev/null | head -100 > /tmp/v06-context/schema-search.txt
       - name: Upload v0.6 implementation context
         uses: actions/upload-artifact@v4
         with:
@@ -77,7 +78,6 @@ jobs:
         working-directory: source/fatiha_android
         shell: bash
         run: |
-          # flutter create may add a template test for a MyApp class this app does not use.
           rm -f test/widget_test.dart
 
       - name: Add Flutter test SDK when source tests exist
