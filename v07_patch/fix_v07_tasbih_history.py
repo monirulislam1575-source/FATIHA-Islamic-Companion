@@ -3,6 +3,21 @@ from pathlib import Path
 p = Path('source/fatiha_android/lib/screens/tasbih_counter_screen.dart')
 s = p.read_text()
 
+# Add native Android haptic feedback to Tasbih tap controls.
+service_import = "import 'package:flutter/material.dart';\\n"
+assert service_import in s, 'Flutter material import anchor missing'
+s = s.replace(service_import, service_import + "import 'package:flutter/services.dart';\\n", 1)
+s = s.replace(
+    "onPressed: () => _save(_count + 1),",
+    "onPressed: () { HapticFeedback.lightImpact(); _save(_count + 1); },",
+    1,
+)
+s = s.replace(
+    "onPressed: _count == 0 ? null : () => _save(_count - 1),",
+    "onPressed: _count == 0 ? null : () { HapticFeedback.selectionClick(); _save(_count - 1); },",
+    1,
+)
+
 s = s.replace(
     '  int _count = 0;\n  bool _loading = true;',
     '  int _count = 0;\n  int _dailyTotal = 0;\n  bool _loading = true;',
@@ -62,3 +77,7 @@ assert 'reset: true' in s
 assert 'আজ মোট: $_dailyTotal বার' in s
 p.write_text(s)
 print('Fixed Tasbih reset and cumulative daily history.')
+
+assert "import 'package:flutter/services.dart';" in s
+assert 'HapticFeedback.lightImpact()' in s
+assert 'HapticFeedback.selectionClick()' in s
