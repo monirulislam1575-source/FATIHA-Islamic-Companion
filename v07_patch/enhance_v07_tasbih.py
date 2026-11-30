@@ -91,7 +91,7 @@ insert = r'''
                 const SizedBox(height: 8),
                 Text('$_count', style: const TextStyle(fontSize: 54, fontWeight: FontWeight.bold, color: Colors.white)),
                 const Text('ট্যাপ করুন', style: TextStyle(fontSize: 17, color: Color(0xFFFFE6AE), fontWeight: FontWeight.w600)),
-              ])))),
+              ]))))),
     ]));
   }
 
