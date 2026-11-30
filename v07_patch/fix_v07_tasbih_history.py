@@ -4,9 +4,9 @@ p = Path('source/fatiha_android/lib/screens/tasbih_counter_screen.dart')
 s = p.read_text()
 
 # Add native Android haptic feedback to Tasbih tap controls.
-service_import = "import 'package:flutter/material.dart';\\n"
+service_import = "import 'package:flutter/material.dart';"
 assert service_import in s, 'Flutter material import anchor missing'
-s = s.replace(service_import, service_import + "import 'package:flutter/services.dart';\\n", 1)
+s = s.replace(service_import, service_import + "\nimport 'package:flutter/services.dart';", 1)
 s = s.replace(
     "onPressed: () => _save(_count + 1),",
     "onPressed: () { HapticFeedback.lightImpact(); _save(_count + 1); },",
