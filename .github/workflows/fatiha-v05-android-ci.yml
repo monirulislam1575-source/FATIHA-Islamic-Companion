@@ -61,6 +61,9 @@ jobs:
       - name: Fix Tasbih reset and daily history persistence
         run: python3 v07_patch/fix_v07_tasbih_history.py
 
+      - name: Enhance Tasbih design and customizable goal
+        run: python3 v07_patch/enhance_v07_tasbih.py
+
       - name: Collect v0.6 implementation context
         working-directory: source/fatiha_android
         shell: bash
