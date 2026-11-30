@@ -166,13 +166,12 @@ f.write_text(s)
 f = p / 'lib/screens/dua_amal_screen.dart'
 s = f.read_text()
 s = s.replace("import 'tasbih_counter_screen.dart';\n", "", 1)
-misplaced = """    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল'),
-      actions: [IconButton(tooltip: 'ডিজিটাল তাসবিহ', icon: const Icon(Icons.fingerprint),
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbihCounterScreen())))]),"""
-original = "    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল')),"
-assert misplaced in s, 'Misplaced Dua & Amal Tasbih shortcut not found'
-s = s.replace(misplaced, original, 1)
+app_start = s.find("    appBar: AppBar(title: Text(widget.favoritesOnly")
+fab_start = s.find("\n    floatingActionButton:", app_start)
+assert app_start >= 0 and fab_start > app_start, 'Dua & Amal appBar boundary not found'
+s = s[:app_start] + "    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল'))," + s[fab_start:]
 f.write_text(s)
+
 print('Applied v0.7 Tasbih and connected the existing homepage fingerprint tile.')
 
 
