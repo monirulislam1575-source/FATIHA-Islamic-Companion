@@ -38,22 +38,11 @@ insert = r'''
   }
 
   Future<void> _setTarget() async {
-    final controller = TextEditingController(text: _target.toString());
-    final value = await showDialog<int>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('নিজের লক্ষ্য নির্ধারণ করুন'),
-      content: TextField(controller: controller, autofocus: true,
-        keyboardType: TextInputType.number,
-        decoration: const InputDecoration(labelText: 'কতবার পড়তে চান?', hintText: 'যেমন ৩৩, ১০০, ৫০০')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('বাতিল')),
-        FilledButton(onPressed: () {
-          final n = int.tryParse(controller.text.trim());
-          if (n != null && n > 0 && n <= 1000000) Navigator.pop(ctx, n);
-        }, child: const Text('সংরক্ষণ')),
-      ],
-    ));
-    controller.dispose();
-    if (value == null) return;
+    final value = await showDialog<int>(
+      context: context,
+      builder: (_) => _TasbihTargetDialog(initialTarget: _target),
+    );
+    if (!mounted || value == null) return;
     final db = await LocalDatabase.instance.database;
     await db.execute('CREATE TABLE IF NOT EXISTS tasbih_settings (id INTEGER PRIMARY KEY CHECK (id = 1), target_count INTEGER NOT NULL DEFAULT 100)');
     await db.insert('tasbih_settings', {'id': 1, 'target_count': value}, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -113,5 +102,62 @@ assert "Future<void> _setTarget()" in s
 assert "_beadRing()" in s
 assert "completed: true" in s
 assert "tasbih_settings" in s
+
+class _TasbihTargetDialog extends StatefulWidget {
+  const _TasbihTargetDialog({required this.initialTarget});
+
+  final int initialTarget;
+
+  @override
+  State<_TasbihTargetDialog> createState() => _TasbihTargetDialogState();
+}
+
+class _TasbihTargetDialogState extends State<_TasbihTargetDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialTarget.toString());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final value = int.tryParse(_controller.text.trim());
+    if (value == null || value < 1 || value > 1000000) return;
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('নিজের লক্ষ্য নির্ধারণ করুন'),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      keyboardType: TextInputType.number,
+      decoration: const InputDecoration(
+        labelText: 'কতবার পড়তে চান?',
+        hintText: 'যেমন ৩৩, ১০০, ৫০০',
+      ),
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('বাতিল'),
+      ),
+      FilledButton(
+        onPressed: _save,
+        child: const Text('সংরক্ষণ'),
+      ),
+    ],
+  );
+}
+
 p.write_text(s)
 print('Enhanced Tasbih with bead-ring design, editable target, auto-reset, cumulative daily totals.')
