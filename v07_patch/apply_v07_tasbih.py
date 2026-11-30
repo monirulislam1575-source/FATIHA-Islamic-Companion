@@ -149,17 +149,30 @@ class _TasbihCounterScreenState extends State<TasbihCounterScreen> {
 '''
 (p / 'lib/screens/tasbih_counter_screen.dart').write_text(counter)
 
-# Add shortcut from Dua & Amal; audio playback implementation remains untouched.
+# Route the existing HOME PAGE fingerprint tile to Tasbih; do not add a shortcut
+# inside Dua & Amal. Preserve all existing audio and content behavior.
+f = p / 'lib/screens/home_screen.dart'
+s = f.read_text()
+home_import = "import 'dua_amal_screen.dart';\n"
+assert home_import in s, 'Home screen import anchor not found'
+s = s.replace(home_import, home_import + "import 'tasbih_counter_screen.dart';\n", 1)
+home_tile = "_QuickTile(icon: Icons.fingerprint, title: 'তাসবিহ\\nগণনা', subtitle: 'জিকির গণনা'),"
+home_tile_new = "_QuickTile(icon: Icons.fingerprint, title: 'তাসবিহ\\nগণনা', subtitle: 'জিকির গণনা', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbihCounterScreen()))),"
+assert home_tile in s, 'Homepage fingerprint tile anchor not found'
+s = s.replace(home_tile, home_tile_new, 1)
+f.write_text(s)
+
+# Remove the previously misplaced Tasbih shortcut from Dua & Amal.
 f = p / 'lib/screens/dua_amal_screen.dart'
 s = f.read_text()
-imp = "import '../theme/app_theme.dart';\n"
-assert imp in s
-s = s.replace(imp, imp + "import 'tasbih_counter_screen.dart';\n", 1)
-old = "    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল'))," 
-new = """    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল'),
+s = s.replace("import 'tasbih_counter_screen.dart';\n", "", 1)
+misplaced = """    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল'),
       actions: [IconButton(tooltip: 'ডিজিটাল তাসবিহ', icon: const Icon(Icons.fingerprint),
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbihCounterScreen())))]),"""
-assert old in s
-s = s.replace(old, new, 1)
+original = "    appBar: AppBar(title: Text(widget.favoritesOnly ? 'পছন্দের দোয়া ও আমল' : 'দোয়া ও আমল')),"
+assert misplaced in s, 'Misplaced Dua & Amal Tasbih shortcut not found'
+s = s.replace(misplaced, original, 1)
 f.write_text(s)
-print('Applied v0.7 digital tasbih counter, persistent daily totals/history, and shortcut.')
+print('Applied v0.7 Tasbih and connected the existing homepage fingerprint tile.')
+
+
