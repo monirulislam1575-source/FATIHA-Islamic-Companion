@@ -64,6 +64,14 @@ jobs:
       - name: Enhance Tasbih design and customizable goal
         run: python3 v07_patch/enhance_v07_tasbih.py
 
+      - name: Diagnose Tasbih Dart formatting
+        working-directory: source/fatiha_android
+        shell: bash
+        run: |
+          dart format lib/screens/tasbih_counter_screen.dart || true
+          echo '--- Tasbih screen lines 135-170 ---'
+          nl -ba lib/screens/tasbih_counter_screen.dart | sed -n '135,170p'
+
       - name: Collect v0.6 implementation context
         working-directory: source/fatiha_android
         shell: bash
