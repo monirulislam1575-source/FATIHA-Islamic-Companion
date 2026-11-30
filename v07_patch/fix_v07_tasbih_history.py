@@ -31,7 +31,7 @@ new_save = """  Future<void> _save(int next, {bool reset = false}) async {
       await db.transaction((txn) async {
         final rows = await txn.query('tasbih_daily', where: 'day_key = ?', whereArgs: [today], limit: 1);
         final previousTotal = rows.isEmpty ? 0 : (rows.first['count'] as int? ?? 0);
-        final dailyTotal = reset ? previousTotal : (previousTotal + value - _count).clamp(0, 1 << 31);
+        final dailyTotal = reset ? previousTotal : (previousTotal + value - _count).clamp(0, 1 << 31).toInt();
         await txn.insert('tasbih_daily', {
           'day_key': today, 'count': dailyTotal, 'updated_at': DateTime.now().toIso8601String(),
         }, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -48,7 +48,7 @@ new_save = """  Future<void> _save(int next, {bool reset = false}) async {
 
 """
 s = s[:start] + new_save + s[end:]
-s = s.replace("content: const Text('আজকের তাসবিহ গণনা শূন্য হয়ে যাবে.'),", "content: const Text('বর্তমান গণনা শূন্য হবে, তবে আজকের মোট হিসাব ও ইতিহাস অক্ষত থাকবে.'),")
+s = s.replace("content: const Text('বর্তমান গণনা শূন্য হবে, তবে আজকের মোট হিসাব ও ইতিহাস অক্ষত থাকবে.'),", "content: const Text('বর্তমান গণনা শূন্য হবে, তবে আজকের মোট হিসাব ও ইতিহাস অক্ষত থাকবে.'),")
 s = s.replace("if (ok == true) await _save(0);", "if (ok == true) await _save(0, reset: true);")
 s = s.replace(
     "          Text('$_count', style: const TextStyle(fontSize: 64, fontWeight: FontWeight.bold, color: FatihaColors.emerald)),\n          const SizedBox(height: 8),",
