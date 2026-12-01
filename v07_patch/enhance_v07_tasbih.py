@@ -160,7 +160,7 @@ class _TasbihTargetDialogState extends State<_TasbihTargetDialog> {
 }
 
 '''
-s += "\\n\\n" + dialog_class
+s += "\n\n" + dialog_class
 
 p.write_text(s)
 print('Enhanced Tasbih with bead-ring design, editable target, auto-reset, cumulative daily totals.')
