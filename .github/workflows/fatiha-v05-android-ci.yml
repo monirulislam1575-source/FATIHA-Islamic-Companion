@@ -10,6 +10,7 @@ on:
     paths:
       - 'v05_patch/**'
       - 'v07_patch/**'
+      - 'v08_patch/**'
       - '.github/workflows/fatiha-v05-android-ci.yml'
 
 permissions:
@@ -94,6 +95,14 @@ jobs:
           name: FATIHA-v0.6-source-context
           path: /tmp/v06-context/
           retention-days: 3
+
+      - name: Upload reconstructed v0.7 Flutter source
+        uses: actions/upload-artifact@v4
+        with:
+          name: FATIHA-v0.7-full-source
+          path: source/fatiha_android/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Generate Android build wrapper
         working-directory: source/fatiha_android
