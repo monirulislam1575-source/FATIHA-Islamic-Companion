@@ -83,7 +83,26 @@ insert = r'''
               ]))))),
     ]));
   }
+'''
+s = s.replace("  Future<void> _reset() async {", insert + "  Future<void> _reset() async {", 1)
 
+# Replace the old circular counter with the decorative bead ring.
+pattern = re.compile(r"          SizedBox\(width: 190, height: 190, child: FilledButton\(.*?          \)\),\n", re.S)
+replacement = "          _beadRing(),\n"
+s, n = pattern.subn(replacement, s, count=1)
+assert n == 1, 'Could not replace original Tasbih tap button'
+
+s = s.replace("Text('লক্ষ্য: $_target বার', style: const TextStyle(color: FatihaColors.muted)),",
+              "Row(mainAxisAlignment: MainAxisAlignment.center, children: [\n            Text('লক্ষ্য: $_target বার', style: const TextStyle(color: FatihaColors.muted)),\n            IconButton(tooltip: 'লক্ষ্য পরিবর্তন', onPressed: _setTarget, icon: const Icon(Icons.edit, size: 18)),\n          ]),", 1)
+s = s.replace("onPressed: () => _save(_count + 1),", "onPressed: _tap,", 1)
+
+assert "int _target = 100;" in s
+assert "Future<void> _setTarget()" in s
+assert "_beadRing()" in s
+assert "completed: true" in s
+assert "tasbih_settings" in s
+
+dialog_class = r'''
 class _TasbihTargetDialog extends StatefulWidget {
   const _TasbihTargetDialog({required this.initialTarget});
 
@@ -139,24 +158,9 @@ class _TasbihTargetDialogState extends State<_TasbihTargetDialog> {
     ],
   );
 }
+
 '''
-s = s.replace("  Future<void> _reset() async {", insert + "  Future<void> _reset() async {", 1)
-
-# Replace the old circular counter with the decorative bead ring.
-pattern = re.compile(r"          SizedBox\(width: 190, height: 190, child: FilledButton\(.*?          \)\),\n", re.S)
-replacement = "          _beadRing(),\n"
-s, n = pattern.subn(replacement, s, count=1)
-assert n == 1, 'Could not replace original Tasbih tap button'
-
-s = s.replace("Text('লক্ষ্য: $_target বার', style: const TextStyle(color: FatihaColors.muted)),",
-              "Row(mainAxisAlignment: MainAxisAlignment.center, children: [\n            Text('লক্ষ্য: $_target বার', style: const TextStyle(color: FatihaColors.muted)),\n            IconButton(tooltip: 'লক্ষ্য পরিবর্তন', onPressed: _setTarget, icon: const Icon(Icons.edit, size: 18)),\n          ]),", 1)
-s = s.replace("onPressed: () => _save(_count + 1),", "onPressed: _tap,", 1)
-
-assert "int _target = 100;" in s
-assert "Future<void> _setTarget()" in s
-assert "_beadRing()" in s
-assert "completed: true" in s
-assert "tasbih_settings" in s
+s += "\\n\\n" + dialog_class
 
 p.write_text(s)
 print('Enhanced Tasbih with bead-ring design, editable target, auto-reset, cumulative daily totals.')
