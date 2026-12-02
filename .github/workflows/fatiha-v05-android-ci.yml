@@ -65,6 +65,9 @@ jobs:
       - name: Enhance Tasbih design and customizable goal
         run: python3 v07_patch/enhance_v07_tasbih.py
 
+      - name: Restore audio Pause and Resume controls
+        run: python3 v08_patch/restore_audio_pause.py
+
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
         shell: bash
