@@ -98,3 +98,4 @@ replace_once(
 
 p.write_text(s, encoding="utf-8")
 print("Mobile content-add UI patch applied.")
+# CI trigger after workflow YAML formatting correction.
