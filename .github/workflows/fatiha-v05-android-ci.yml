@@ -70,7 +70,7 @@ jobs:
 
       - name: Add Smart Audio Player with stable scrolling and playback timeline
         run: python3 v08_patch/implement_smart_audio_player.py
-
+\n      - name: Fix mobile content-add access and editor layout\n        run: python3 v08_patch/fix_content_add_mobile_ui.py\n
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
         shell: bash
