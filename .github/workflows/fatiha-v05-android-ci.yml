@@ -74,6 +74,9 @@ jobs:
       - name: Fix mobile content-add access and editor layout
         run: python3 v08_patch/fix_content_add_mobile_ui.py
 
+      - name: Fix Dua and Amal category navigation and filtering
+        run: python3 v08_patch/fix_dua_amal_category_navigation.py
+
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
         shell: bash
