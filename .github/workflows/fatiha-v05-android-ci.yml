@@ -77,6 +77,9 @@ jobs:
       - name: Fix Dua and Amal category navigation and filtering
         run: python3 v08_patch/fix_dua_amal_category_navigation.py
 
+      - name: Repair SQLite schema and content Add Edit Delete operations
+        run: python3 v08_patch/fix_dua_amal_save_operations.py
+
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
         shell: bash
