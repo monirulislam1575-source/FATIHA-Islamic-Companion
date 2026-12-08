@@ -81,6 +81,8 @@ jobs:
         run: python3 v08_patch/fix_dua_amal_save_operations.py
       - name: Fix Future returned from setState in Dua and Amal refresh
         run: python3 v08_patch/fix_setstate_future_refresh.py
+      - name: Implement GPS and compass based Qibla direction
+        run: python3 v08_patch/implement_qibla_compass.py
 
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
