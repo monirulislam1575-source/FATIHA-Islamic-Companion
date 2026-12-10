@@ -1,4 +1,4 @@
-name: FATIHA v0.4 Android CI
+name: FATIHA v0.4 Android CI # Rebuild with corrected launcher asset path
 
 on:
   workflow_dispatch:
