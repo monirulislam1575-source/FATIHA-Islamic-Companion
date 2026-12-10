@@ -8,6 +8,7 @@ on:
       - 'FATIHA_Android_v0.4_Audio_Content_Management(2)(2).zip'
       - 'FATIHA_v0.4_Audio_Controls_Update.zip'
       - '.github/workflows/fatiha-v04-android-ci.yml'
+      - 'v08_patch/**'
 
 permissions:
   contents: read
