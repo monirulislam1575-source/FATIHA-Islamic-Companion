@@ -53,6 +53,29 @@ jobs:
           test -f source/fatiha_android/lib/screens/qibla_compass_screen.dart
           echo "Restored complete source tree with Dua seed, Tasbih and live Qibla modules."
 
+      - name: Fix Tasbih daily total double-count on target completion
+        working-directory: ${{ env.PROJECT_DIR }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('lib/screens/tasbih_counter_screen.dart')
+          s = p.read_text(encoding='utf-8')
+          old = """        final added = completed
+            ? _target
+            : (reset || value <= _count ? 0 : value - _count);"""
+          new = """        // Every tap is already added to the daily total. Completing a target
+          // only resets the session counter; never add the target a second time.
+          final added = completed
+            ? 0
+            : (reset || value <= _count ? 0 : value - _count);"""
+          if old not in s:
+              raise SystemExit('Tasbih completion accounting code did not match expected source; refusing unsafe patch.')
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+          print('Fixed Tasbih: target completion no longer double-counts the daily total.')
+          PY
+
       - name: Select restored complete Flutter project
         shell: bash
         run: |
