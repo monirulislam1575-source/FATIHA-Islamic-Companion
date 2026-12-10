@@ -212,20 +212,54 @@ if "নামাজের অ্যালার্ম ও নোটিফিক�
 screen.write_text(s, encoding="utf-8")
 
 manifest = root / "android/app/src/main/AndroidManifest.xml"
-m = manifest.read_text(encoding="utf-8")
-if "android.permission.POST_NOTIFICATIONS" not in m:
-    m = re.sub(r"(<manifest[^>]*>)", r"\1\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n    <uses-permission android:name=\"android.permission.RECEIVE_BOOT_COMPLETED\" />", m, count=1)
-if "ScheduledNotificationReceiver" not in m:
-    receiver = """
-        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-            </intent-filter>
-        </receiver>
-"""
-    m = m.replace("</application>", receiver + "    </application>", 1)
-manifest.write_text(m, encoding="utf-8")
+# Edit the generated manifest as XML (not regex/string insertion) so it remains
+# well-formed regardless of Flutter template formatting.
+import xml.etree.ElementTree as ET
+ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+android_ns = "{http://schemas.android.com/apk/res/android}"
+tree = ET.parse(manifest)
+manifest_root = tree.getroot()
+if manifest_root.tag != "manifest":
+    raise SystemExit("Unexpected AndroidManifest root element")
+permissions = {
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+}
+existing_permissions = {
+    node.get(android_ns + "name")
+    for node in manifest_root.findall("uses-permission")
+}
+for permission in sorted(permissions - existing_permissions):
+    ET.SubElement(manifest_root, "uses-permission", {android_ns + "name": permission})
+application = manifest_root.find("application")
+if application is None:
+    raise SystemExit("AndroidManifest has no application element")
+receiver_names = {
+    node.get(android_ns + "name")
+    for node in application.findall("receiver")
+}
+scheduled_receiver = "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+boot_receiver = "com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+if scheduled_receiver not in receiver_names:
+    ET.SubElement(application, "receiver", {
+        android_ns + "exported": "false",
+        android_ns + "name": scheduled_receiver,
+    })
+if boot_receiver not in receiver_names:
+    receiver = ET.SubElement(application, "receiver", {
+        android_ns + "exported": "false",
+        android_ns + "name": boot_receiver,
+    })
+    intent_filter = ET.SubElement(receiver, "intent-filter")
+    for action_name in (
+        "android.intent.action.BOOT_COMPLETED",
+        "android.intent.action.MY_PACKAGE_REPLACED",
+        "android.intent.action.QUICKBOOT_POWERON",
+    ):
+        ET.SubElement(intent_filter, "action", {android_ns + "name": action_name})
+ET.indent(tree, space="    ")
+tree.write(manifest, encoding="utf-8", xml_declaration=True)
+# Fail immediately if the final manifest is malformed.
+ET.parse(manifest)
+print("AndroidManifest.xml parsed successfully after adding notification permissions and receivers.")
 print("Applied five independent daily prayer alarms, notification permission, and reboot rescheduling receivers.")
