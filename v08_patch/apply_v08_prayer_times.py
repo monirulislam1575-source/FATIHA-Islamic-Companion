@@ -17,13 +17,13 @@ required = {
     "shared_preferences": "  shared_preferences: ^2.5.3",
 }
 missing = [line for package, line in required.items()
-           if not re.search(r"^\\s*" + re.escape(package) + r":", p, re.M)]
+           if not re.search(r"^\s*" + re.escape(package) + r":", p, re.M)]
 if missing:
-    match = re.search(r"^dependencies:\\s*$", p, re.M)
+    match = re.search(r"^dependencies:\s*$", p, re.M)
     if not match:
         raise SystemExit("Could not find dependencies section in pubspec.yaml")
     insert_at = match.end()
-    p = p[:insert_at] + "\\n" + "\\n".join(missing) + p[insert_at:]
+    p = p[:insert_at] + "\n" + "\n".join(missing) + p[insert_at:]
 pubspec.write_text(p, encoding="utf-8")
 home = root / "lib/screens/home_screen.dart"
 h = home.read_text(encoding="utf-8")
