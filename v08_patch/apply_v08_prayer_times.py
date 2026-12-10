@@ -33,8 +33,11 @@ for import_line in ("import 'prayer_times_screen.dart';", "import 'home_datetime
         last_import = max((i for i, line in enumerate(lines) if line.startswith("import ")), default=-1)
         lines.insert(last_import + 1, import_line)
 h = "\n".join(lines) + "\n"
-# Replace the actual const summary-card instance in the supplied home screen.
-if "const _PrayerSummaryCard()," in h:
+# Preserve the already-integrated date/time panel in the validated v0.7
+# source. Older v0.4 packages still need the summary-card replacement.
+if "const HomeDateTimePanel()," in h:
+    pass
+elif "const _PrayerSummaryCard()," in h:
     h = h.replace("const _PrayerSummaryCard(),", "const HomeDateTimePanel(),", 1)
 else:
     h, count = re.subn(
