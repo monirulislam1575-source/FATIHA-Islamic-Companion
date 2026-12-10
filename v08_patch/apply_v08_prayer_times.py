@@ -6,6 +6,8 @@ root = Path("source/fatiha_android")
 screen = root / "lib/screens/prayer_times_screen.dart"
 screen.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile("v08_patch/prayer_times_screen.dart", screen)
+home_panel = root / "lib/screens/home_datetime_panel.dart"
+shutil.copyfile("v08_patch/home_datetime_panel.dart", home_panel)
 
 pubspec = root / "pubspec.yaml"
 p = pubspec.read_text(encoding="utf-8")
@@ -17,6 +19,9 @@ home = root / "lib/screens/home_screen.dart"
 h = home.read_text(encoding="utf-8")
 if "import 'prayer_times_screen.dart';" not in h:
     h = h.replace("import 'qibla_compass_screen.dart';", "import 'qibla_compass_screen.dart';\nimport 'prayer_times_screen.dart';")
+if "import 'home_datetime_panel.dart';" not in h:
+    h = h.replace("import 'prayer_times_screen.dart';", "import 'prayer_times_screen.dart';\nimport 'home_datetime_panel.dart';")
+h = h.replace("_PrayerSummaryCard(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),", "const HomeDateTimePanel(),")
 h = h.replace("const _PrayerSummaryCard(),", "_PrayerSummaryCard(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),")
 h = h.replace("_QuickTile(icon: Icons.access_time_filled, title: 'নামাজের\\nসময়', subtitle: 'সময় দেখুন'),", "_QuickTile(icon: Icons.access_time_filled, title: 'নামাজের\\nসময়', subtitle: 'সময় দেখুন', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),")
 h = h.replace("প্রাথমিক ডেমো: নামাজের সময়, সেহরি-ইফতার ও অন্যান্য লাইভ তথ্য এখনো সংযুক্ত নয়।", "নামাজের সময়সূচি: GPS অথবা জেলা নির্বাচন করে দেখুন। গণনাভিত্তিক সময়ের উৎস স্ক্রিনে উল্লেখ থাকে।")
