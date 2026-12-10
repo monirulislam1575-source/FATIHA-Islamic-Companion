@@ -61,8 +61,8 @@ jobs:
           import re
           p = Path('source/fatiha_android/lib/screens/tasbih_counter_screen.dart')
           s = p.read_text(encoding='utf-8')
-          pattern = r'(final added = completed\\s*\\?\\s*)_target(\\s*:\\s*\\(reset \\|\\| value <= _count \\? 0 : value - _count\\);)'
-          updated, count = re.subn(pattern, r'\\g<1>1\\g<2>', s, count=1)
+          pattern = r'(final added = completed\s*\?\s*)_target(\s*:\s*\(reset \|\| value <= _count \? 0 : value - _count\);)'
+          updated, count = re.subn(pattern, r'\g<1>1\g<2>', s, count=1)
           if count != 1:
               raise SystemExit('Tasbih completion accounting expression not found exactly once.')
           p.write_text(updated, encoding='utf-8')
