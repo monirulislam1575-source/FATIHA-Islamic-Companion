@@ -1,4 +1,4 @@
-name: FATIHA v0.7 Android CI
+name: FATIHA v0.8 Prayer Timetable Android CI
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - v0.5-daily-adhkar
       - v0.6-fadilat
       - v0.7-development
+      - v0.8-prayer-ramadan
     paths:
       - 'v05_patch/**'
       - 'v07_patch/**'
@@ -85,6 +86,9 @@ jobs:
         run: python3 v08_patch/implement_qibla_compass.py
       - name: Apply Deen-style live Qibla dial and Kaaba photo marker
         run: python3 v08_patch/apply_qibla_deen_style.py
+
+      - name: Add GPS and district-based prayer timetable
+        run: python3 v08_patch/apply_v08_prayer_times.py
 
       - name: Diagnose Tasbih Dart formatting
         working-directory: source/fatiha_android
