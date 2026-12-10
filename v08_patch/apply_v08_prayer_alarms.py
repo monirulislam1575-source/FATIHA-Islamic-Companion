@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import shutil
 root = Path("source/fatiha_android")
 pubspec = root / "pubspec.yaml"
 p = pubspec.read_text(encoding="utf-8")
@@ -12,6 +13,8 @@ if deps:
 pubspec.write_text(p, encoding="utf-8")
 
 # Configure the exact approved FATIHA logo as the Android launcher icon.
+(root / "assets").mkdir(parents=True, exist_ok=True)
+shutil.copyfile("assets/fatiha_launcher.jpg", root / "assets/fatiha_launcher.jpg")
 p = pubspec.read_text(encoding="utf-8")
 if "  flutter_launcher_icons:" not in p:
     if "dev_dependencies:\n" in p:
