@@ -131,6 +131,9 @@ jobs:
           print('Cached FutureBuilder data; fixed prior escaped-newline artifacts.')
           PY
 
+      - name: Apply v0.8 prayer timetable integration
+        run: python3 v08_patch/apply_v08_prayer_times.py
+
       - name: Generate clean Android wrapper
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
