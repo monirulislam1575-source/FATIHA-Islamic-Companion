@@ -1,4 +1,4 @@
-name: FATIHA v0.4 Android CI # Rebuild after correcting the logo source asset path
+name: FATIHA v0.4 Android CI # Rebuild after fixing required prayer timetable dependencies
 
 on:
   workflow_dispatch:
