@@ -79,12 +79,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     setState(() { loading = true; offline = false; status = 'নামাজের সময়সূচি আনা হচ্ছে…'; });
     try {
       final now = DateTime.now();
-      final date = '\${now.day.toString().padLeft(2, '0')}-\${now.month.toString().padLeft(2, '0')}-\${now.year}';
+      final date = '${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}';
       final uri = lat != null && lon != null
         ? Uri.https('api.aladhan.com', '/v1/timings/$date', {'latitude':'$lat','longitude':'$lon','method':'1','school':'$school'})
         : Uri.https('api.aladhan.com', '/v1/timingsByCity/$date', {'city':city!,'country':'Bangladesh','method':'1','school':'$school'});
       final response = await http.get(uri).timeout(const Duration(seconds: 18));
-      if (response.statusCode != 200) throw Exception('সময় সার্ভার থেকে পাওয়া যায়নি (\${response.statusCode})।');
+      if (response.statusCode != 200) throw Exception('সময় সার্ভার থেকে পাওয়া যায়নি (${response.statusCode})।');
       final body = jsonDecode(response.body) as Map<String, dynamic>;
       if (body['code'] != 200) throw Exception('সময় গণনা করা যায়নি। পরে আবার চেষ্টা করুন।');
       final data = body['data'] as Map<String, dynamic>;
@@ -98,7 +98,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       final meta = data['meta'] as Map<String, dynamic>?;
       final method = (meta?['method'] as Map<String, dynamic>?)?['name']?.toString() ?? 'Karachi calculation';
       final stamp = DateTime.now().toLocal().toString().substring(0, 16);
-      final sourceText = 'AlAdhan API • $method • \${school == 1 ? 'হানাফি আসর' : 'শাফেয়ি আসর'}';
+      final sourceText = 'AlAdhan API • $method • ${school == 1 ? 'হানাফি আসর' : 'শাফেয়ি আসর'}';
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('v08_prayer_cache', jsonEncode({'district':district,'times':result,'source':sourceText,'updated':stamp}));
       if (!mounted) return;
@@ -117,7 +117,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final dateText = '\${now.day.toString().padLeft(2, '0')}/\${now.month.toString().padLeft(2, '0')}/\${now.year}';
+    final dateText = '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
     return Scaffold(
       appBar: AppBar(title: const Text('নামাজের সময়সূচি')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
