@@ -183,8 +183,21 @@ jobs:
                       s = s.replace(marker, marker + '\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"', 1)
           else:
               raise SystemExit('Android app Gradle build file was not found')
+          # Repair literal backslash-n sequences accidentally written by the
+          # previous patch, then ensure the Kotlin/Groovy DSL settings exist.
+          s = s.replace(chr(92) + 'n', chr(10))
+          if p.name == 'build.gradle.kts':
+              if 'isCoreLibraryDesugaringEnabled = true' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {' + chr(10) + '        isCoreLibraryDesugaringEnabled = true', 1)
+              if 'coreLibraryDesugaring(' not in s:
+                  s = s.replace('dependencies {', 'dependencies {' + chr(10) + '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', 1)
+          else:
+              if 'coreLibraryDesugaringEnabled true' not in s:
+                  s = s.replace('compileOptions {', 'compileOptions {' + chr(10) + '        coreLibraryDesugaringEnabled true', 1)
+              if 'coreLibraryDesugaring ' not in s:
+                  s = s.replace('dependencies {', 'dependencies {' + chr(10) + '    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"', 1)
           p.write_text(s)
-          print(f'Enabled core library desugaring in {p}')
+          print(f'Normalized Gradle file and enabled core library desugaring in {p}')
           PY
 
       - name: Apply configurable prayer alarms and Android reboot receivers
