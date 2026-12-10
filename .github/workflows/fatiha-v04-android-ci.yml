@@ -40,8 +40,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p source/fatiha_android /tmp/fatiha-v07-source
-          gh run download 48501699063 --repo monirulislam1575-source/FATIHA-Islamic-Companion --name FATIHA-v0.7-full-source --dir /tmp/fatiha-v07-source
-          SOURCE_ZIP="$(find /tmp/fatiha-v07-source -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/monirulislam1575-source/FATIHA-Islamic-Companion/actions/artifacts/16380890333/zip" \
+            --output /tmp/fatiha-v07-source/source-artifact.zip
+          unzip -tq /tmp/fatiha-v07-source/source-artifact.zip
+          unzip -q /tmp/fatiha-v07-source/source-artifact.zip -d /tmp/fatiha-v07-source/unpacked
+          SOURCE_ZIP="$(find /tmp/fatiha-v07-source/unpacked -maxdepth 1 -type f -name '*.zip' -print -quit)"
           test -n "$SOURCE_ZIP"
           unzip -tq "$SOURCE_ZIP"
           unzip -q "$SOURCE_ZIP" -d source/fatiha_android
