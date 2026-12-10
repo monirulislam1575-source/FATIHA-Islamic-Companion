@@ -141,6 +141,9 @@ jobs:
           echo 'Using Gradle wrapper:'
           cat android/gradle/wrapper/gradle-wrapper.properties
 
+      - name: Apply configurable prayer alarms and Android reboot receivers
+        run: python3 v08_patch/apply_v08_prayer_alarms.py
+
       - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
