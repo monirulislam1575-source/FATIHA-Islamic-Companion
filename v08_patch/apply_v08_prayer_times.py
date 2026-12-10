@@ -11,10 +11,20 @@ shutil.copyfile("v08_patch/home_datetime_panel.dart", home_panel)
 
 pubspec = root / "pubspec.yaml"
 p = pubspec.read_text(encoding="utf-8")
-if "  http:" not in p:
-    p = p.replace("  geolocator: ^14.1.2\n", "  geolocator: ^14.1.2\n  http: ^1.3.0\n  shared_preferences: ^2.5.3\n")
+required = {
+    "geolocator": "  geolocator: ^14.1.2",
+    "http": "  http: ^1.3.0",
+    "shared_preferences": "  shared_preferences: ^2.5.3",
+}
+missing = [line for package, line in required.items()
+           if not re.search(r"^\\s*" + re.escape(package) + r":", p, re.M)]
+if missing:
+    match = re.search(r"^dependencies:\\s*$", p, re.M)
+    if not match:
+        raise SystemExit("Could not find dependencies section in pubspec.yaml")
+    insert_at = match.end()
+    p = p[:insert_at] + "\\n" + "\\n".join(missing) + p[insert_at:]
 pubspec.write_text(p, encoding="utf-8")
-
 home = root / "lib/screens/home_screen.dart"
 h = home.read_text(encoding="utf-8")
 if "import 'prayer_times_screen.dart';" not in h:
