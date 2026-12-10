@@ -11,6 +11,7 @@ on:
       - 'v08_patch/**'
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -33,36 +34,27 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Fetch audio controls source package from Google Drive when absent
+      - name: Restore complete validated FATIHA source (Dua, Tasbih, Qibla, Audio)
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          if [ ! -f 'FATIHA_v0.4_Audio_Controls_Update.zip' ]; then
-            curl --fail --location --retry 3 --output 'FATIHA_v0.4_Audio_Controls_Update.zip' 'https://drive.google.com/uc?export=download&id=1vdFDIypW65_MEy5ixLKzMXrwmqQNuJEI'
-          fi
-          unzip -tq 'FATIHA_v0.4_Audio_Controls_Update.zip'
+          mkdir -p source/fatiha_android /tmp/fatiha-v07-source
+          gh run download 48501699063 --repo monirulislam1575-source/FATIHA-Islamic-Companion --name FATIHA-v0.7-full-source --dir /tmp/fatiha-v07-source
+          SOURCE_ZIP="$(find /tmp/fatiha-v07-source -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          test -n "$SOURCE_ZIP"
+          unzip -tq "$SOURCE_ZIP"
+          unzip -q "$SOURCE_ZIP" -d source/fatiha_android
+          test -f source/fatiha_android/pubspec.yaml
+          test -f source/fatiha_android/lib/data/daily_adhkar_seed.dart
+          test -f source/fatiha_android/lib/screens/tasbih_counter_screen.dart
+          test -f source/fatiha_android/lib/screens/qibla_compass_screen.dart
+          echo "Restored complete source tree with Dua seed, Tasbih and live Qibla modules."
 
-      - name: Extract v0.4 package
+      - name: Select restored complete Flutter project
         shell: bash
         run: |
-          mkdir -p source
-          if [ -f 'FATIHA_v0.4_Audio_Controls_Update.zip' ]; then
-            unzip -q 'FATIHA_v0.4_Audio_Controls_Update.zip' -d source
-            PROJECT_DIR='source/fatiha_android'
-          elif [ -f 'FATIHA_v0.4_Cloud_Build_Package.zip' ]; then
-            unzip -q 'FATIHA_v0.4_Cloud_Build_Package.zip' -d source
-            PROJECT_DIR='source/fatiha_android'
-          elif [ -f 'FATIHA_Android_v0.4_Audio_Content_Management(2)(2).zip' ]; then
-            unzip -q 'FATIHA_Android_v0.4_Audio_Content_Management(2)(2).zip' -d source
-            PUBSPEC_PATH="$(find source -type f -name pubspec.yaml -print -quit)"
-            if [ -z "$PUBSPEC_PATH" ]; then
-              echo "::error::pubspec.yaml was not found inside the source ZIP."
-              exit 1
-            fi
-            PROJECT_DIR="$(dirname "$PUBSPEC_PATH")"
-          else
-            echo "::error::Upload the FATIHA v0.4 source ZIP to the repository root."
-            exit 1
-          fi
+          PROJECT_DIR='source/fatiha_android'
           test -f "$PROJECT_DIR/pubspec.yaml"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           if find "$PROJECT_DIR/test" -type f -name '*_test.dart' -print -quit 2>/dev/null | grep -q .; then
@@ -76,23 +68,7 @@ jobs:
             echo "ORIGINAL_WIDGET_TEST=false" >> "$GITHUB_ENV"
           fi
           echo "Flutter project: $PROJECT_DIR"
-          find "$PROJECT_DIR" -maxdepth 2 -type f | sort | head -80
-
-      - name: Fix audio controls widget syntax
-        working-directory: ${{ env.PROJECT_DIR }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('lib/screens/dua_amal_screen.dart')
-          s = p.read_text()
-          old = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন')),\n"
-          new = "label: Text(_playingId == item.id && _playerState == PlayerState.playing ? 'পজ করুন' : _playingId == item.id && _playerState == PlayerState.paused ? 'আবার চালান' : 'অডিও শুনুন'))),\n"
-          if old not in s:
-              raise SystemExit('Expected audio widget syntax pattern was not found; refusing to modify source.')
-          p.write_text(s.replace(old, new, 1))
-          print('Fixed missing closing parenthesis in Align/TextButton widget.')
-          PY
+          find "$PROJECT_DIR" -maxdepth 3 -type f | sort | head -120
 
       - name: Prevent repeated content reloads on every rebuild
         working-directory: ${{ env.PROJECT_DIR }}
