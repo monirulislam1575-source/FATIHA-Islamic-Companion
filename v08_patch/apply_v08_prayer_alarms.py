@@ -224,6 +224,9 @@ if manifest_root.tag != "manifest":
 permissions = {
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.RECEIVE_BOOT_COMPLETED",
+    # Required by the foreground live Qibla compass and GPS-based prayer times.
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
 }
 existing_permissions = {
     node.get(android_ns + "name")
