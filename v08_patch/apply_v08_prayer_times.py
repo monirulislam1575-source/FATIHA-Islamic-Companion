@@ -27,10 +27,14 @@ if missing:
 pubspec.write_text(p, encoding="utf-8")
 home = root / "lib/screens/home_screen.dart"
 h = home.read_text(encoding="utf-8")
-if "import 'prayer_times_screen.dart';" not in h:
-    h = h.replace("import 'qibla_compass_screen.dart';", "import 'qibla_compass_screen.dart';\nimport 'prayer_times_screen.dart';")
-if "import 'home_datetime_panel.dart';" not in h:
-    h = h.replace("import 'prayer_times_screen.dart';", "import 'prayer_times_screen.dart';\nimport 'home_datetime_panel.dart';")
+for import_line in ("import 'prayer_times_screen.dart';", "import 'home_datetime_panel.dart';"):
+    if import_line not in h:
+        matches = list(re.finditer(r"^import [^\\n]+;\\s*$", h, re.M))
+        if matches:
+            pos = matches[-1].end()
+            h = h[:pos] + "\\n" + import_line + h[pos:]
+        else:
+            h = import_line + "\\n" + h
 # Replace the actual const summary-card instance in the supplied home screen.
 if "const _PrayerSummaryCard()," in h:
     h = h.replace("const _PrayerSummaryCard(),", "const HomeDateTimePanel(),", 1)
