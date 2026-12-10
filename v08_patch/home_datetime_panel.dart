@@ -115,7 +115,8 @@ class _HomeDateTimePanelState extends State<HomeDateTimePanel> {
     final beforeNewYear = date.isBefore(newYear);
     final start = beforeNewYear ? DateTime(date.year - 1, 4, 14) : newYear;
     final year = date.year - (beforeNewYear ? 594 : 593);
-    final lengths = [31,31,31,31,31,31,30,30,30,30,30,_leap(date.year) ? 30 : 29];
+    final leapYear = beforeNewYear ? date.year : date.year + 1;
+    final lengths = [31,31,31,31,31,31,30,30,30,30,30,_leap(leapYear) ? 30 : 29];
     var remaining = date.difference(start).inDays;
     var index = 0;
     while (index < lengths.length - 1 && remaining >= lengths[index]) {
@@ -147,7 +148,7 @@ class _HomeDateTimePanelState extends State<HomeDateTimePanel> {
       final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(raw);
       if (match == null) continue;
       final mins = int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
-      if (mins > nowMinutes) return [_prayerNames[key]!, _time12(mins), ''];
+      if (mins >= nowMinutes) return [_prayerNames[key]!, _time12(mins), ''];
     }
     final fajr = _times['Fajr'];
     if (fajr != null) {
