@@ -11,6 +11,17 @@ if deps:
     p = p.replace("dependencies:\n", "dependencies:\n" + "\n".join(deps) + "\n", 1)
 pubspec.write_text(p, encoding="utf-8")
 
+# Configure the exact approved FATIHA logo as the Android launcher icon.
+p = pubspec.read_text(encoding="utf-8")
+if "  flutter_launcher_icons:" not in p:
+    if "dev_dependencies:\\n" in p:
+        p = p.replace("dev_dependencies:\\n", "dev_dependencies:\\n  flutter_launcher_icons: ^0.14.4\\n", 1)
+    else:
+        p += "\\ndev_dependencies:\\n  flutter_launcher_icons: ^0.14.4\\n"
+if "flutter_launcher_icons:\\n" not in p:
+    p += "\\nflutter_launcher_icons:\\n  android: true\\n  ios: false\\n  image_path: \"v08_patch/assets/fatiha_launcher.jpg\"\\n  adaptive_icon_background: \"#006B3C\"\\n  adaptive_icon_foreground: \"v08_patch/assets/fatiha_launcher.jpg\"\\n"
+pubspec.write_text(p, encoding="utf-8")
+
 screen = root / "lib/screens/prayer_times_screen.dart"
 s = screen.read_text(encoding="utf-8")
 imports = [
