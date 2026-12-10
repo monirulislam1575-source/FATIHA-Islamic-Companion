@@ -144,6 +144,49 @@ jobs:
           echo 'Using Gradle wrapper:'
           cat android/gradle/wrapper/gradle-wrapper.properties
 
+      - name: Enable Android core library desugaring for scheduled notifications
+        working-directory: ${{ env.PROJECT_DIR }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          app = Path('android/app')
+          gradle_kts = app / 'build.gradle.kts'
+          gradle_groovy = app / 'build.gradle'
+          if gradle_kts.exists():
+              p = gradle_kts
+              s = p.read_text()
+              if 'isCoreLibraryDesugaringEnabled = true' not in s:
+                  marker = 'compileOptions {'
+                  if marker not in s:
+                      raise SystemExit('Could not find compileOptions in app/build.gradle.kts')
+                  s = s.replace(marker, marker + '\\n        isCoreLibraryDesugaringEnabled = true', 1)
+              if 'coreLibraryDesugaring(' not in s:
+                  marker = 'dependencies {'
+                  if marker not in s:
+                      s += '\\ndependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\\n}\\n'
+                  else:
+                      s = s.replace(marker, marker + '\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', 1)
+          elif gradle_groovy.exists():
+              p = gradle_groovy
+              s = p.read_text()
+              if 'coreLibraryDesugaringEnabled true' not in s:
+                  marker = 'compileOptions {'
+                  if marker not in s:
+                      raise SystemExit('Could not find compileOptions in app/build.gradle')
+                  s = s.replace(marker, marker + '\\n        coreLibraryDesugaringEnabled true', 1)
+              if 'coreLibraryDesugaring ' not in s:
+                  marker = 'dependencies {'
+                  if marker not in s:
+                      s += '\\ndependencies {\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"\\n}\\n'
+                  else:
+                      s = s.replace(marker, marker + '\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"', 1)
+          else:
+              raise SystemExit('Android app Gradle build file was not found')
+          p.write_text(s)
+          print(f'Enabled core library desugaring in {p}')
+          PY
+
       - name: Apply configurable prayer alarms and Android reboot receivers
         run: python3 v08_patch/apply_v08_prayer_alarms.py
 
