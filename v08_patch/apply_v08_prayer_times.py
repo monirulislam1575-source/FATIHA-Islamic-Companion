@@ -21,7 +21,9 @@ if "import 'prayer_times_screen.dart';" not in h:
     h = h.replace("import 'qibla_compass_screen.dart';", "import 'qibla_compass_screen.dart';\nimport 'prayer_times_screen.dart';")
 if "import 'home_datetime_panel.dart';" not in h:
     h = h.replace("import 'prayer_times_screen.dart';", "import 'prayer_times_screen.dart';\nimport 'home_datetime_panel.dart';")
-h = h.replace("_PrayerSummaryCard(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),", "const HomeDateTimePanel(),")
+h, count = re.subn(r"_PrayerSummaryCard\(onTap:\s*\(\)\s*=>\s*Navigator\.of\(context\)\.push\(MaterialPageRoute\(builder:\s*\(_\)\s*=>\s*const PrayerTimesScreen\(\)\)\)\),", "const HomeDateTimePanel(),", h, count=1)
+if count != 1:
+    raise SystemExit("Could not replace homepage prayer card with date/time panel")
 h = h.replace("const _PrayerSummaryCard(),", "_PrayerSummaryCard(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),")
 h = h.replace("_QuickTile(icon: Icons.access_time_filled, title: 'নামাজের\\nসময়', subtitle: 'সময় দেখুন'),", "_QuickTile(icon: Icons.access_time_filled, title: 'নামাজের\\nসময়', subtitle: 'সময় দেখুন', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()))),")
 h = h.replace("প্রাথমিক ডেমো: নামাজের সময়, সেহরি-ইফতার ও অন্যান্য লাইভ তথ্য এখনো সংযুক্ত নয়।", "নামাজের সময়সূচি: GPS অথবা জেলা নির্বাচন করে দেখুন। গণনাভিত্তিক সময়ের উৎস স্ক্রিনে উল্লেখ থাকে।")
