@@ -86,9 +86,9 @@ class _RamadanHomeScreenState extends State<RamadanHomeScreen> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: FatihaColors.gold.withValues(alpha: 0.7)),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Icon(Icons.event_note_outlined, color: FatihaColors.forest, size: 34),
+                const Icon(Icons.event_note_outlined, color: FatihaColors.forest, size: 34),
                 SizedBox(height: 9),
                 Text('সরকারি সময়সূচির অপেক্ষায়', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: FatihaColors.ink)),
                 SizedBox(height: 7),
