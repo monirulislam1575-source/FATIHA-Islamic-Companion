@@ -54,7 +54,7 @@ jobs:
           echo "Restored complete source tree with Dua seed, Tasbih and live Qibla modules."
 
       - name: Fix Tasbih daily total double-count on target completion
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: source/fatiha_android
         shell: bash
         run: |
           python3 - <<'PY'
@@ -64,10 +64,9 @@ jobs:
           old = """        final added = completed
             ? _target
             : (reset || value <= _count ? 0 : value - _count);"""
-          new = """        // Every tap is already added to the daily total. Completing a target
-          // only resets the session counter; never add the target a second time.
+          new = """        // Previous taps are already in the daily total; count only this final tap.
           final added = completed
-            ? 0
+            ? 1
             : (reset || value <= _count ? 0 : value - _count);"""
           if old not in s:
               raise SystemExit('Tasbih completion accounting code did not match expected source; refusing unsafe patch.')
