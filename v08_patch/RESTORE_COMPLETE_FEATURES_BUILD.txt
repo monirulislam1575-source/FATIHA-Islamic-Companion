@@ -1,0 +1,1 @@
+Build marker: rebuild using restored complete FATIHA v0.7 source, with live Qibla GPS permissions and prayer alarms.
