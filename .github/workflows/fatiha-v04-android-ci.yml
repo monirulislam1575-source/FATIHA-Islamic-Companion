@@ -200,6 +200,9 @@ jobs:
       - name: Apply Ramadan module foundation
         run: python3 v08_patch/apply_ramadan_module.py
 
+      - name: Apply Ramadan calendar and verified timetable boundary
+        run: python3 v08_patch/apply_ramadan_calendar.py
+
       - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
