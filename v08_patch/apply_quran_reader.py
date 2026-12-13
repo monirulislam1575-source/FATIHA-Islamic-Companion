@@ -1,6 +1,13 @@
 from pathlib import Path
+import shutil
 root=Path('source/fatiha_android')
-p=root/'lib/screens/quran_reader_screen.dart'
+source=Path('v08_patch/quran_reader_screen.dart')
+target=root/'lib/screens/quran_reader_screen.dart'
+target.parent.mkdir(parents=True, exist_ok=True)
+if not source.is_file():
+    raise SystemExit('Quran reader source file is missing from v08_patch.')
+shutil.copy2(source, target)
+p=target
 s=p.read_text(encoding='utf-8')
 s=s.replace("setState(()=>{surahs=d,bookmarks=(prefs.getStringList('fatiha_quran_bookmarks_v1')??[]).toSet(),loading=false,error=null});","setState(() { surahs=d; bookmarks=(prefs.getStringList('fatiha_quran_bookmarks_v1')??[]).toSet(); loading=false; error=null; });")
 s=s.replace("setState(()=>{loading=false,error='কুরআনের সূচি পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});","setState(() { loading=false; error='কুরআনের সূচি পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'; });")
