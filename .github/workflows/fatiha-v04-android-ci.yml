@@ -206,7 +206,7 @@ jobs:
       - name: Apply Ramadan guide content and navigation
         run: python3 v08_patch/apply_ramadan_guide.py
 
-      - name: Configure Flutter test SDK and remove generated placeholder
+      - name: Apply Quran reader module\n        run: python3 v08_patch/apply_quran_reader.py\n\n      - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
