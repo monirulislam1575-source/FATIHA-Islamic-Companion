@@ -1,30 +1,51 @@
 from pathlib import Path
+import re
 import shutil
-root=Path('source/fatiha_android')
-source=Path('v08_patch/quran_reader_screen.dart')
-target=root/'lib/screens/quran_reader_screen.dart'
-target.parent.mkdir(parents=True, exist_ok=True)
+
+root = Path('source/fatiha_android')
+source = Path('v08_patch/quran_reader_screen.dart')
 if not source.is_file():
     raise SystemExit('Quran reader source file is missing from v08_patch.')
+
+target = root / 'lib/screens/quran_reader_screen.dart'
+target.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(source, target)
-p=target
-s=p.read_text(encoding='utf-8')
-s=s.replace("setState(()=>{surahs=d,bookmarks=(prefs.getStringList('fatiha_quran_bookmarks_v1')??[]).toSet(),loading=false,error=null});","setState(() { surahs=d; bookmarks=(prefs.getStringList('fatiha_quran_bookmarks_v1')??[]).toSet(); loading=false; error=null; });")
-s=s.replace("setState(()=>{loading=false,error='কুরআনের সূচি পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});","setState(() { loading=false; error='কুরআনের সূচি পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'; });")
-s=s.replace("setState(()=>{ar=d[0]['ayahs'] as List,bn=d[1]['ayahs'] as List,loading=false});","setState(() { ar=d[0]['ayahs'] as List; bn=d[1]['ayahs'] as List; loading=false; });")
-s=s.replace("setState(()=>{loading=false,error='পাঠ লোড করা যায়নি। আবার চেষ্টা করুন।'});","setState(() { loading=false; error='পাঠ লোড করা যায়নি। আবার চেষ্টা করুন।'; });")
-p.write_text(s,encoding='utf-8')
-shell=root/'lib/screens/app_shell.dart'
-s=shell.read_text(encoding='utf-8')
+
+shell = root / 'lib/screens/app_shell.dart'
+s = shell.read_text(encoding='utf-8')
 if "import 'quran_reader_screen.dart';" not in s:
- s=s.replace("import 'prayer_times_screen.dart';","import 'prayer_times_screen.dart';\nimport 'quran_reader_screen.dart';")
-s=s.replace("const SimpleSectionScreen(title: 'কুরআন ও পাঠ', subtitle: 'কুরআন, সূরা ও নির্বাচিত আয়াত'),","const QuranReaderScreen(),")
-shell.write_text(s,encoding='utf-8')
-home=root/'lib/screens/home_screen.dart'
-s=home.read_text(encoding='utf-8')
-if "import 'quran_reader_screen.dart';" not in s:
- s=s.replace("import 'home_datetime_panel.dart';","import 'home_datetime_panel.dart';\nimport 'quran_reader_screen.dart';")
-s=s.replace("_QuickTile(icon: Icons.menu_book, title: 'কুরআন\\nপাঠ', subtitle: 'সূরা ও আয়াত'),","_QuickTile(icon: Icons.menu_book, title: 'কুরআন\\nপাঠ', subtitle: 'সূরা ও আয়াত', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuranReaderScreen()))),")
-if 'QuranReaderScreen()' not in shell.read_text(encoding='utf-8') or 'QuranReaderScreen()' not in home.read_text(encoding='utf-8'):
- raise SystemExit('Quran navigation insertion failed')
-print('Quran reader screen and navigation patched.')
+    anchor = "import 'prayer_times_screen.dart';"
+    if anchor not in s:
+        raise SystemExit('Could not find app_shell import anchor.')
+    s = s.replace(anchor, anchor + "\\nimport 'quran_reader_screen.dart';", 1)
+
+# Replace only the Quran tab's placeholder, independent of whitespace/const formatting.
+pattern = r"const\\s+SimpleSectionScreen\\(title:\\s*'কুরআন ও পাঠ',\\s*subtitle:\\s*'কুরআন, সূরা ও নির্বাচিত আয়াত'\\)"
+s, count = re.subn(pattern, 'const QuranReaderScreen()', s, count=1)
+if count != 1 and 'QuranReaderScreen()' not in s:
+    raise SystemExit('Could not locate the Quran placeholder in app_shell.dart.')
+shell.write_text(s, encoding='utf-8')
+
+home = root / 'lib/screens/home_screen.dart'
+h = home.read_text(encoding='utf-8')
+if "import 'quran_reader_screen.dart';" not in h:
+    anchor = "import 'home_datetime_panel.dart';"
+    if anchor not in h:
+        raise SystemExit('Could not find home_screen import anchor.')
+    h = h.replace(anchor, anchor + "\\nimport 'quran_reader_screen.dart';", 1)
+
+# Match the Quran quick tile even if formatting or line breaks differ.
+tile = r"_QuickTile\\(icon:\\s*Icons\\.menu_book,\\s*title:\\s*'কুরআন\\\\nপাঠ',\\s*subtitle:\\s*'সূরা ও আয়াত'\\)"
+replacement = "_QuickTile(icon: Icons.menu_book, title: 'কুরআন\\\\nপাঠ', subtitle: 'সূরা ও আয়াত', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuranReaderScreen())))"
+h, tile_count = re.subn(tile, lambda _: replacement, h, count=1)
+if tile_count != 1 and 'QuranReaderScreen()' not in h:
+    raise SystemExit('Could not locate the Quran quick-access tile in home_screen.dart.')
+home.write_text(h, encoding='utf-8')
+
+# Guard against a partial patch: both destinations must be wired.
+if 'QuranReaderScreen()' not in shell.read_text(encoding='utf-8'):
+    raise SystemExit('Quran reader is not wired into the bottom navigation.')
+if 'QuranReaderScreen()' not in home.read_text(encoding='utf-8'):
+    raise SystemExit('Quran reader is not wired into the home quick-access tile.')
+
+print('Quran reader screen, bottom navigation, and home quick-access tile patched.')
