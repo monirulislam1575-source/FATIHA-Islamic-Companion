@@ -72,7 +72,10 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
        const SizedBox(height:10),
        Text(item['source_reference'].toString()+' • '+item['authenticity'].toString(),style:const TextStyle(fontSize:10,color:FatihaColors.muted)),
       ]))));
-     })),
+     }),
+        },
+      ),
+    ),
    ]),
   );
  }
