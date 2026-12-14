@@ -207,6 +207,9 @@ jobs:
       - name: Apply approved Premium Emerald UI redesign
         run: python3 docs/ui/apply_premium_emerald_redesign.py
 
+      - name: Add Security and Special Amal content management
+        run: python3 docs/ui/apply_security_amal_module.py
+
       - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
