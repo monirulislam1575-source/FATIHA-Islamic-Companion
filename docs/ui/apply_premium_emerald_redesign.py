@@ -69,7 +69,7 @@ welcome = r'''class _WelcomeCard extends StatelessWidget {
     ]),
   );
 }'''
-s, n = re.subn(r'class _WelcomeCard extends StatelessWidget \{.*?\n\}\n\nclass _PrayerSummaryCard', welcome + '\n\nclass _PrayerSummaryCard', s, count=1, flags=re.S)
+s, n = re.subn(r'class _WelcomeCard extends StatelessWidget \{.*?\n\}\n\nclass _PrayerSummaryCard', lambda _: welcome + '\n\nclass _PrayerSummaryCard', s, count=1, flags=re.S)
 if n != 1: raise SystemExit('Welcome card target not found')
 quick = r'''class _QuickTile extends StatelessWidget {
   final IconData icon;
@@ -98,7 +98,7 @@ quick = r'''class _QuickTile extends StatelessWidget {
     ),
   );
 }'''
-s, n = re.subn(r'class _QuickTile extends StatelessWidget \{.*?\n\}\n\nclass _DailyVerseCard', quick + '\n\nclass _DailyVerseCard', s, count=1, flags=re.S)
+s, n = re.subn(r'class _QuickTile extends StatelessWidget \{.*?\n\}\n\nclass _DailyVerseCard', lambda _: quick + '\n\nclass _DailyVerseCard', s, count=1, flags=re.S)
 if n != 1: raise SystemExit('Quick tile target not found')
 s = s.replace('childAspectRatio: 0.94,', 'childAspectRatio: 0.91,')
 home.write_text(s, encoding='utf-8')
