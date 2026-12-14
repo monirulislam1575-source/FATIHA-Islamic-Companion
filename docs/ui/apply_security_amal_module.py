@@ -124,7 +124,10 @@ protection_items = r"""
     (item) => !existingProtectionTitles.contains(item['title_bn']),
   ));
 """
-seed_text = seed_text.replace(seed_marker, protection_items + seed_marker, 1)
-seed.write_text(seed_text, encoding='utf-8')
+if 'final protectionItems = <Map<String, String>>[' not in seed_text:
+    seed_text = seed_text.replace(seed_marker, protection_items + seed_marker, 1)
+    seed.write_text(seed_text, encoding='utf-8')
+else:
+    print('Protection seed already exists; leaving it unchanged.')
 
 print('Security & Special Amal now opens the existing SQLite-backed Dua/Amal manager filtered to its category. Four source-traceable protection entries are added idempotently; existing content and favorites are preserved.')
