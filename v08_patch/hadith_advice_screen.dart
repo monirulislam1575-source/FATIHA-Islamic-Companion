@@ -92,8 +92,7 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
        );
       },
      );
-    }),
-   ),
+    })),
   ]),
  );
 }
