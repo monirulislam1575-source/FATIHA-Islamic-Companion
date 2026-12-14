@@ -245,7 +245,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
-          zip -qr "$GITHUB_WORKSPACE/FATIHA-complete-source.zip" . \\
+          zip -qr "$GITHUB_WORKSPACE/FATIHA-complete-source.zip" . \
             -x ".git/*" ".dart_tool/*" "build/*" ".flutter-plugins" ".flutter-plugins-dependencies"
 
       - name: Upload complete source archive
