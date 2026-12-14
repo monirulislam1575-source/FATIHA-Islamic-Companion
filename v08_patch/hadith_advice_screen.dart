@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
+import '../data/local_database.dart';
+import '../theme/app_theme.dart';
+
+const _seed = <Map<String,Object?>>[
+ {'slug':'bukhari-1','type':'হাদিস','category':'নিয়ত ও ইখলাস','title_bn':'কাজের প্রতিদান নিয়তের ওপর নির্ভরশীল','arabic_text':'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى','meaning_bn':'নিশ্চয়ই কাজের ফলাফল নিয়তের ওপর নির্ভরশীল, আর প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করেছে।','explanation_bn':'ইবাদত ও ভালো কাজ আল্লাহর সন্তুষ্টির জন্য আন্তরিক নিয়তে করা উচিত।','source_reference':'সহিহ আল-বুখারি ১; সহিহ মুসলিম ১৯০৭','authenticity':'সহিহ','source_url':'https://sunnah.com/bukhari:1'},
+ {'slug':'bukhari-13','type':'হাদিস','category':'ভ্রাতৃত্ব ও সদাচার','title_bn':'অন্যের জন্যও নিজের মতো কল্যাণ কামনা','arabic_text':'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ','meaning_bn':'তোমাদের কেউ ততক্ষণ পূর্ণ মুমিন হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তা-ই ভালোবাসে, যা নিজের জন্য ভালোবাসে।','explanation_bn':'অন্যের অধিকার, কল্যাণ ও সম্মানকে নিজের মতো গুরুত্ব দিতে হবে।','source_reference':'সহিহ আল-বুখারি ১৩; সহিহ মুসলিম ৪৫','authenticity':'সহিহ','source_url':'https://sunnah.com/bukhari:13'},
+ {'slug':'bukhari-6018','type':'হাদিস','category':'কথাবার্তা ও প্রতিবেশী','title_bn':'ভালো কথা বলো, নতুবা নীরব থাকো','arabic_text':'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ','meaning_bn':'যে ব্যক্তি আল্লাহ ও শেষ দিনের প্রতি বিশ্বাস রাখে, সে যেন ভালো কথা বলে অথবা নীরব থাকে।','explanation_bn':'কথা বলার আগে তার সত্যতা, প্রয়োজনীয়তা ও উপকারিতা বিবেচনা করা উচিত। একই হাদিসে প্রতিবেশীকে কষ্ট না দেওয়া ও মেহমানকে সম্মান করার কথাও এসেছে।','source_reference':'সহিহ আল-বুখারি ৬০১৮ (হাদিসের অংশ)','authenticity':'সহিহ','source_url':'https://sunnah.com/bukhari/78/49'},
+ {'slug':'muslim-2699','type':'হাদিস','category':'জ্ঞান অর্জন','title_bn':'জ্ঞান অন্বেষণের পথ জান্নাতের পথ সহজ করে','arabic_text':'وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ','meaning_bn':'যে ব্যক্তি জ্ঞান অন্বেষণের উদ্দেশ্যে কোনো পথে চলে, আল্লাহ তার জন্য এর মাধ্যমে জান্নাতের পথ সহজ করে দেন।','explanation_bn':'উপকারী দ্বীনি জ্ঞান শেখা ও সে অনুযায়ী আমল করার চেষ্টা করা উচিত।','source_reference':'সহিহ মুসলিম ২৬৯৯a (হাদিসের অংশ)','authenticity':'সহিহ','source_url':'https://sunnah.com/muslim:2699a'},
+ {'slug':'muslim-55','type':'হাদিস','category':'দ্বীনের আন্তরিকতা','title_bn':'দ্বীন হলো কল্যাণকামিতা','arabic_text':'الدِّينُ النَّصِيحَةُ','meaning_bn':'দ্বীন হলো আন্তরিক কল্যাণকামিতা।','explanation_bn':'আল্লাহ, তাঁর কিতাব, রাসুল, মুসলিমদের নেতা ও সাধারণ মুসলিমদের প্রতি আন্তরিকতা ও কল্যাণকামিতা এই হাদিসের আলোচ্য বিষয়।','source_reference':'সহিহ মুসলিম ৫৫a (হাদিসের অংশ)','authenticity':'সহিহ','source_url':'https://sunnah.com/muslim:55a'},
+ {'slug':'quran-2-83','type':'উপদেশ','category':'সদাচার ও মানবিকতা','title_bn':'মানুষের সঙ্গে উত্তম কথা বলো','arabic_text':'وَقُولُوا لِلنَّاسِ حُسْنًا','meaning_bn':'মানুষের সঙ্গে উত্তম কথা বলো।','explanation_bn':'কথাবার্তায় ভদ্রতা, কোমলতা ও ন্যায়পরায়ণতা বজায় রাখার শিক্ষা।','source_reference':'আল-কুরআন, সূরা আল-বাকারা ২:৮৩ (আয়াতের অংশ)','authenticity':'কুরআনের আয়াত','source_url':'https://quran.com/2/83'},
+ {'slug':'quran-16-90','type':'উপদেশ','category':'ন্যায় ও উত্তম চরিত্র','title_bn':'ন্যায়বিচার ও সদাচার অবলম্বন করো','arabic_text':'إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ','meaning_bn':'নিশ্চয়ই আল্লাহ ন্যায়বিচার ও সদাচারের নির্দেশ দেন।','explanation_bn':'নিজের ও অন্যের অধিকারে ন্যায়পরায়ণ থাকা এবং মানুষের সঙ্গে উত্তম আচরণ করা।','source_reference':'আল-কুরআন, সূরা আন-নাহল ১৬:৯০ (আয়াতের অংশ)','authenticity':'কুরআনের আয়াত','source_url':'https://quran.com/16/90'},
+ {'slug':'quran-94-5-6','type':'উপদেশ','category':'ধৈর্য ও আশা','title_bn':'কষ্টের সঙ্গেই স্বস্তি রয়েছে','arabic_text':'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا','meaning_bn':'নিশ্চয়ই কষ্টের সঙ্গেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সঙ্গেই স্বস্তি রয়েছে।','explanation_bn':'কঠিন সময়ে ধৈর্য ধারণ, আল্লাহর ওপর ভরসা এবং বৈধ উপায়ে চেষ্টা চালিয়ে যাওয়ার শিক্ষা।','source_reference':'আল-কুরআন, সূরা আশ-শারহ ৯৪:৫–৬','authenticity':'কুরআনের আয়াত','source_url':'https://quran.com/94/5-6'}
+];
+
+class HadithAdviceScreen extends StatefulWidget {
+ const HadithAdviceScreen({super.key,this.favoritesOnly=false});
+ final bool favoritesOnly;
+ @override State<HadithAdviceScreen> createState()=>_HadithAdviceScreenState();
+}
+class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
+ final _search=TextEditingController(); String _type='সব';
+ late Future<List<Map<String,Object?>>> _future;
+ Future<Database> get _db async{
+  final db=await LocalDatabase.instance.database;
+  await db.execute('''CREATE TABLE IF NOT EXISTS hadith_items(id INTEGER PRIMARY KEY AUTOINCREMENT,slug TEXT NOT NULL UNIQUE,type TEXT NOT NULL,category TEXT NOT NULL,title_bn TEXT NOT NULL,arabic_text TEXT NOT NULL,meaning_bn TEXT NOT NULL,explanation_bn TEXT NOT NULL,source_reference TEXT NOT NULL,authenticity TEXT NOT NULL,source_url TEXT NOT NULL,is_favorite INTEGER NOT NULL DEFAULT 0)''');
+  final b=db.batch();for(final x in _seed){b.insert('hadith_items',x,conflictAlgorithm:ConflictAlgorithm.ignore);}await b.commit(noResult:true);return db;
+ }
+ Future<List<Map<String,Object?>>> _load()async{
+  final db=await _db;final w=<String>[];final a=<Object>[];
+  if(!widget.favoritesOnly&&_type!='সব'){w.add('type = ?');a.add(_type);}
+  if(widget.favoritesOnly)w.add('is_favorite = 1');
+  final q=_search.text.trim();if(q.isNotEmpty){w.add('(title_bn LIKE ? OR meaning_bn LIKE ? OR category LIKE ? OR source_reference LIKE ?)');final p='%'+q+'%';a.addAll([p,p,p,p]);}
+  return db.query('hadith_items',where:w.isEmpty?null:w.join(' AND '),whereArgs:a,orderBy:'id ASC');
+ }
+ @override void initState(){super.initState();_future=_load();}
+ @override void dispose(){_search.dispose();super.dispose();}
+ void _refresh(){if(mounted)setState(()=>_future=_load());}
+ Future<void> _toggle(Map<String,Object?> x)async{final db=await _db;await db.update('hadith_items',{'is_favorite':(x['is_favorite'] as int)==1?0:1},where:'id = ?',whereArgs:[x['id']]);_refresh();}
+ @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.favoritesOnly?'প্রিয় হাদিস ও উপদেশ':'হাদিস ও উপদেশ')),body:Column(children:[
+  if(!widget.favoritesOnly)Padding(padding:const EdgeInsets.fromLTRB(16,14,16,8),child:TextField(controller:_search,onChanged:(_)=>_refresh(),decoration:InputDecoration(hintText:'হাদিস, বিষয় বা উপদেশ খুঁজুন',prefixIcon:const Icon(Icons.search),filled:true,fillColor:FatihaColors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
+  if(!widget.favoritesOnly)Padding(padding:const EdgeInsets.fromLTRB(14,4,14,10),child:Row(children:[for(final t in ['সব','হাদিস','উপদেশ'])Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(t),selected:_type==t,onSelected:(_){_type=t;_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)))])),
+  Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:_future,builder:(context,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return const Center(child:Text('তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।'));final rows=s.data??[];if(rows.isEmpty)return Center(child:Text(widget.favoritesOnly?'প্রিয় তালিকায় এখনো কিছু নেই।':'কোনো তথ্য পাওয়া যায়নি।'));return ListView.separated(padding:const EdgeInsets.fromLTRB(16,4,16,24),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:10),itemBuilder:(context,i){final x=rows[i];final fav=(x['is_favorite'] as int)==1;return Card(child:InkWell(borderRadius:BorderRadius.circular(18),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>_HadithDetail(item:x))),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:FatihaColors.mist,borderRadius:BorderRadius.circular(20)),child:Text(x['type'] as String,style:const TextStyle(color:FatihaColors.emerald,fontSize:11,fontWeight:FontWeight.bold))),const SizedBox(width:8),Expanded(child:Text(x['category'] as String,style:const TextStyle(color:FatihaColors.muted,fontSize:11))),IconButton(visualDensity:VisualDensity.compact,onPressed:()=>_toggle(x),icon:Icon(fav?Icons.bookmark:Icons.bookmark_border,color:FatihaColors.gold))]),Text(x['title_bn'] as String,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold,color:FatihaColors.ink)),const SizedBox(height:10),Text(x['arabic_text'] as String,textAlign:TextAlign.right,textDirection:TextDirection.rtl,style:const TextStyle(fontSize:21,height:1.8,color:FatihaColors.emerald)),const SizedBox(height:8),Text(x['meaning_bn'] as String,maxLines:3,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:13,height:1.55,color:FatihaColors.ink)),const SizedBox(height:10),Text(x['source_reference'].toString()+' • '+x['authenticity'].toString(),style:const TextStyle(fontSize:10,color:FatihaColors.muted))]))));}));}
+ ]));
+}
+
+class _HadithDetail extends StatefulWidget{
+ const _HadithDetail({required this.item});final Map<String,Object?> item;
+ @override State<_HadithDetail> createState()=>_HadithDetailState();
+}
+class _HadithDetailState extends State<_HadithDetail>{
+ late bool _fav;@override void initState(){super.initState();_fav=(widget.item['is_favorite'] as int)==1;}
+ @override Widget build(BuildContext context){final x=widget.item;return Scaffold(appBar:AppBar(title:Text(x['type'] as String),actions:[IconButton(onPressed:()async{final db=await LocalDatabase.instance.database;await db.update('hadith_items',{'is_favorite':_fav?0:1},where:'id = ?',whereArgs:[x['id']]);if(mounted)setState(()=>_fav=!_fav);},icon:Icon(_fav?Icons.bookmark:Icons.bookmark_border))]),body:ListView(padding:const EdgeInsets.all(18),children:[
+  Text(x['category'] as String,style:const TextStyle(color:FatihaColors.forest,fontWeight:FontWeight.w600)),const SizedBox(height:8),
+  Text(x['title_bn'] as String,style:Theme.of(context).textTheme.headlineSmall?.copyWith(color:FatihaColors.ink,fontWeight:FontWeight.bold)),const SizedBox(height:22),
+  Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:FatihaColors.white,borderRadius:BorderRadius.circular(18),border:Border.all(color:FatihaColors.mist)),child:Text(x['arabic_text'] as String,textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(fontSize:27,height:2,color:FatihaColors.emerald))),
+  const SizedBox(height:20),const Text('বাংলা অর্থ',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:7),Text(x['meaning_bn'] as String,style:const TextStyle(fontSize:16,height:1.8,color:FatihaColors.ink)),
+  const SizedBox(height:20),const Text('সংক্ষিপ্ত শিক্ষা',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:7),Text(x['explanation_bn'] as String,style:const TextStyle(fontSize:14,height:1.8,color:FatihaColors.ink)),
+  const SizedBox(height:20),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:FatihaColors.mist,borderRadius:BorderRadius.circular(14)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('সূত্র ও মান',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:6),Text(x['source_reference'] as String),Text('মান/ধরন: '+x['authenticity'].toString(),style:const TextStyle(fontSize:12,color:FatihaColors.muted)),const SizedBox(height:8),SelectableText(x['source_url'] as String,style:const TextStyle(fontSize:11,color:FatihaColors.forest,decoration:TextDecoration.underline))])),
+  const SizedBox(height:18),const Text('দ্রষ্টব্য: বাংলা অর্থটি ভাবানুবাদ। হাদিসের নম্বর সংস্করণভেদে ভিন্ন হতে পারে; উৎস লিংক থেকে মূল বর্ণনা যাচাই করুন।',style:TextStyle(fontSize:11,height:1.6,color:FatihaColors.muted))
+ ]));}
+}
