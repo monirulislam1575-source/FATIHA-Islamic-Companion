@@ -47,6 +47,11 @@ jobs:
             --output /tmp/fatiha-v07-source/source-artifact.zip
           unzip -tq /tmp/fatiha-v07-source/source-artifact.zip
           unzip -q -o /tmp/fatiha-v07-source/source-artifact.zip -d source/fatiha_android
+          INNER_ZIP="$(find source/fatiha_android -name 'FATIHA-complete-source.zip' -print -quit)"
+          test -n "$INNER_ZIP"
+          unzip -tq "$INNER_ZIP"
+          unzip -q -o "$INNER_ZIP" -d source/fatiha_android
+          rm -f "$INNER_ZIP"
           echo "Restored archive contents:"
           find source/fatiha_android -maxdepth 4 -type f | sort | head -80
           PROJECT_ROOT="$(find source/fatiha_android -name pubspec.yaml -print -quit | xargs -r dirname)"
