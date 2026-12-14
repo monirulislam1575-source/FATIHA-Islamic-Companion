@@ -37,6 +37,38 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
  @override void initState(){super.initState();_future=_load();}
  @override void dispose(){_search.dispose();super.dispose();}
  void _refresh(){if(mounted)setState(()=>_future=_load());}
+ void _selectFilter(String type,{bool favorites=false}){
+  setState((){_type=type;_onlyFavorites=favorites;_future=_load();});
+ }
+ Future<void> _addItem() async {
+  final data=await showDialog<Map<String,String>>(context:context,builder:(_)=>const _HadithEditorDialog());
+  if(data==null)return;
+  final db=await _db;
+  await db.insert('hadith_items',{'slug':'custom-'+DateTime.now().microsecondsSinceEpoch.toString(),...data,'is_favorite':0});
+  _selectFilter('সব');
+  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('নতুন কনটেন্ট যোগ হয়েছে।')));
+ }
+ Future<void> _editItem(Map<String,Object?> item) async {
+  final data=await showDialog<Map<String,String>>(context:context,builder:(_)=>_HadithEditorDialog(item:item));
+  if(data==null)return;
+  final db=await _db;
+  await db.update('hadith_items',data,where:'id = ?',whereArgs:[item['id']]);
+  _refresh();
+ }
+ Future<void> _deleteItem(Map<String,Object?> item) async {
+  final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+   title:const Text('কনটেন্ট মুছে ফেলবেন?'),
+   content:Text('“'+item['title_bn'].toString()+'” মুছে যাবে।'),
+   actions:[
+    TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('বাতিল')),
+    FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('মুছে ফেলুন')),
+   ],
+  ));
+  if(ok!=true)return;
+  final db=await _db;
+  await db.delete('hadith_items',where:'id = ?',whereArgs:[item['id']]);
+  _refresh();
+ }
  Future<void> _toggle(Map<String,Object?> x)async{final db=await _db;await db.update('hadith_items',{'is_favorite':(x['is_favorite'] as int)==1?0:1},where:'id = ?',whereArgs:[x['id']]);_refresh();}
  @override
  Widget build(BuildContext context) {
@@ -167,7 +199,7 @@ class _HadithEditorDialogState extends State<_HadithEditorDialog> {
     _field('উৎস / রেফারেন্স',_source),
     _field('মান / গ্রেড',_grade),
     _field('উৎসের লিংক (ঐচ্ছিক)',_url,required:false),
-   ]))),
+   ])))),
    actions:[
     TextButton(onPressed:()=>Navigator.pop(context),child:const Text('বাতিল')),
     FilledButton(onPressed:(){
