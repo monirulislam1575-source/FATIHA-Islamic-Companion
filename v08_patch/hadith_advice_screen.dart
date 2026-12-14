@@ -38,26 +38,42 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
  @override void dispose(){_search.dispose();super.dispose();}
  void _refresh(){if(mounted)setState(()=>_future=_load());}
  Future<void> _toggle(Map<String,Object?> x)async{final db=await _db;await db.update('hadith_items',{'is_favorite':(x['is_favorite'] as int)==1?0:1},where:'id = ?',whereArgs:[x['id']]);_refresh();}
- @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.favoritesOnly?'প্রিয় হাদিস ও উপদেশ':'হাদিস ও উপদেশ')),body:Column(children:[
-  if(!widget.favoritesOnly)Padding(padding:const EdgeInsets.fromLTRB(16,14,16,8),child:TextField(controller:_search,onChanged:(_)=>_refresh(),decoration:InputDecoration(hintText:'হাদিস, বিষয় বা উপদেশ খুঁজুন',prefixIcon:const Icon(Icons.search),filled:true,fillColor:FatihaColors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
-  if(!widget.favoritesOnly)Padding(padding:const EdgeInsets.fromLTRB(14,4,14,10),child:Row(children:[for(final t in ['সব','হাদিস','উপদেশ'])Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(t),selected:!_onlyFavorites&&_type==t,onSelected:(_){_type=t;_onlyFavorites=false;_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600))),ChoiceChip(label:const Text('প্রিয়'),selected:_onlyFavorites,onSelected:(v){_onlyFavorites=v;_type='সব';_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600))])),
-  Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:_future,builder:(context,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return const Center(child:Text('তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।'));final rows=s.data??[];if(rows.isEmpty)return Center(child:Text(widget.favoritesOnly?'প্রিয় তালিকায় এখনো কিছু নেই।':'কোনো তথ্য পাওয়া যায়নি।'));return ListView.separated(padding:const EdgeInsets.fromLTRB(16,4,16,24),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:10),itemBuilder:(context,i){final x=rows[i];final fav=(x['is_favorite'] as int)==1;return Card(child:InkWell(borderRadius:BorderRadius.circular(18),onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>_HadithDetail(item:x)));_refresh();},child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:FatihaColors.mist,borderRadius:BorderRadius.circular(20)),child:Text(x['type'] as String,style:const TextStyle(color:FatihaColors.emerald,fontSize:11,fontWeight:FontWeight.bold))),const SizedBox(width:8),Expanded(child:Text(x['category'] as String,style:const TextStyle(color:FatihaColors.muted,fontSize:11))),IconButton(visualDensity:VisualDensity.compact,onPressed:()=>_toggle(x),icon:Icon(fav?Icons.bookmark:Icons.bookmark_border,color:FatihaColors.gold))]),Text(x['title_bn'] as String,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold,color:FatihaColors.ink)),const SizedBox(height:10),Text(x['arabic_text'] as String,textAlign:TextAlign.right,textDirection:TextDirection.rtl,style:const TextStyle(fontSize:21,height:1.8,color:FatihaColors.emerald)),const SizedBox(height:8),Text(x['meaning_bn'] as String,maxLines:3,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:13,height:1.55,color:FatihaColors.ink)),const SizedBox(height:10),Text(x['source_reference'].toString()+' • '+x['authenticity'].toString(),style:const TextStyle(fontSize:10,color:FatihaColors.muted))]))));}));}
- ]));
-}
-
-class _HadithDetail extends StatefulWidget{
- const _HadithDetail({required this.item});final Map<String,Object?> item;
- @override State<_HadithDetail> createState()=>_HadithDetailState();
-}
-class _HadithDetailState extends State<_HadithDetail>{
- late bool _fav;@override void initState(){super.initState();_fav=(widget.item['is_favorite'] as int)==1;}
- @override Widget build(BuildContext context){final x=widget.item;return Scaffold(appBar:AppBar(title:Text(x['type'] as String),actions:[IconButton(onPressed:()async{final db=await LocalDatabase.instance.database;await db.update('hadith_items',{'is_favorite':_fav?0:1},where:'id = ?',whereArgs:[x['id']]);if(mounted)setState(()=>_fav=!_fav);},icon:Icon(_fav?Icons.bookmark:Icons.bookmark_border))]),body:ListView(padding:const EdgeInsets.all(18),children:[
-  Text(x['category'] as String,style:const TextStyle(color:FatihaColors.forest,fontWeight:FontWeight.w600)),const SizedBox(height:8),
-  Text(x['title_bn'] as String,style:Theme.of(context).textTheme.headlineSmall?.copyWith(color:FatihaColors.ink,fontWeight:FontWeight.bold)),const SizedBox(height:22),
-  Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:FatihaColors.white,borderRadius:BorderRadius.circular(18),border:Border.all(color:FatihaColors.mist)),child:Text(x['arabic_text'] as String,textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(fontSize:27,height:2,color:FatihaColors.emerald))),
-  const SizedBox(height:20),const Text('বাংলা অর্থ',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:7),Text(x['meaning_bn'] as String,style:const TextStyle(fontSize:16,height:1.8,color:FatihaColors.ink)),
-  const SizedBox(height:20),const Text('সংক্ষিপ্ত শিক্ষা',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:7),Text(x['explanation_bn'] as String,style:const TextStyle(fontSize:14,height:1.8,color:FatihaColors.ink)),
-  const SizedBox(height:20),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:FatihaColors.mist,borderRadius:BorderRadius.circular(14)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('সূত্র ও মান',style:TextStyle(fontWeight:FontWeight.bold,color:FatihaColors.emerald)),const SizedBox(height:6),Text(x['source_reference'] as String),Text('মান/ধরন: '+x['authenticity'].toString(),style:const TextStyle(fontSize:12,color:FatihaColors.muted)),const SizedBox(height:8),SelectableText(x['source_url'] as String,style:const TextStyle(fontSize:11,color:FatihaColors.forest,decoration:TextDecoration.underline))])),
-  const SizedBox(height:18),const Text('দ্রষ্টব্য: বাংলা অর্থটি ভাবানুবাদ। হাদিসের নম্বর সংস্করণভেদে ভিন্ন হতে পারে; উৎস লিংক থেকে মূল বর্ণনা যাচাই করুন।',style:TextStyle(fontSize:11,height:1.6,color:FatihaColors.muted))
- ]));}
+ @override
+ Widget build(BuildContext context) {
+  return Scaffold(
+   appBar: AppBar(title: Text(widget.favoritesOnly ? 'প্রিয় হাদিস ও উপদেশ' : 'হাদিস ও উপদেশ')),
+   body: Column(children: [
+    if (!widget.favoritesOnly)
+     Padding(padding:const EdgeInsets.fromLTRB(16,14,16,8),child:TextField(controller:_search,onChanged:(_) => _refresh(),decoration:InputDecoration(hintText:'হাদিস, বিষয় বা উপদেশ খুঁজুন',prefixIcon:const Icon(Icons.search),filled:true,fillColor:FatihaColors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
+    if (!widget.favoritesOnly)
+     Padding(padding:const EdgeInsets.fromLTRB(14,4,14,10),child:Wrap(spacing:8,children:[
+      for(final t in ['সব','হাদিস','উপদেশ'])
+       ChoiceChip(label:Text(t),selected:!_onlyFavorites&&_type==t,onSelected:(_){_type=t;_onlyFavorites=false;_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
+      ChoiceChip(label:const Text('প্রিয়'),selected:_onlyFavorites,onSelected:(v){_onlyFavorites=v;_type='সব';_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
+     ])),
+    Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:_future,builder:(context,snapshot){
+     if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+     if(snapshot.hasError)return const Center(child:Text('তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।'));
+     final rows=snapshot.data??[];
+     if(rows.isEmpty)return Center(child:Text(widget.favoritesOnly||_onlyFavorites?'প্রিয় তালিকায় এখনো কিছু নেই।':'কোনো তথ্য পাওয়া যায়নি।'));
+     return ListView.separated(padding:const EdgeInsets.fromLTRB(16,4,16,24),itemCount:rows.length,separatorBuilder:(_,__)=>const SizedBox(height:10),itemBuilder:(context,i){
+      final item=rows[i];final favorite=(item['is_favorite'] as int)==1;
+      return Card(child:InkWell(borderRadius:BorderRadius.circular(18),onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_) => _HadithDetail(item:item)));_refresh();},child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Row(children:[
+        Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:FatihaColors.mist,borderRadius:BorderRadius.circular(20)),child:Text(item['type'] as String,style:const TextStyle(color:FatihaColors.emerald,fontSize:11,fontWeight:FontWeight.bold))),
+        const SizedBox(width:8),Expanded(child:Text(item['category'] as String,style:const TextStyle(color:FatihaColors.muted,fontSize:11))),
+        IconButton(visualDensity:VisualDensity.compact,onPressed:()=>_toggle(item),icon:Icon(favorite?Icons.bookmark:Icons.bookmark_border,color:FatihaColors.gold)),
+       ]),
+       Text(item['title_bn'] as String,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold,color:FatihaColors.ink)),
+       const SizedBox(height:10),
+       Text(item['arabic_text'] as String,textAlign:TextAlign.right,textDirection:TextDirection.rtl,style:const TextStyle(fontSize:21,height:1.8,color:FatihaColors.emerald)),
+       const SizedBox(height:8),
+       Text(item['meaning_bn'] as String,maxLines:3,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:13,height:1.55,color:FatihaColors.ink)),
+       const SizedBox(height:10),
+       Text(item['source_reference'].toString()+' • '+item['authenticity'].toString(),style:const TextStyle(fontSize:10,color:FatihaColors.muted)),
+      ]))));
+     })),
+   ]),
+  );
+ }
 }
