@@ -241,6 +241,21 @@ jobs:
             echo "No source test files included; skipping tests."
           fi
 
+      - name: Package complete Flutter source
+        working-directory: ${{ env.PROJECT_DIR }}
+        shell: bash
+        run: |
+          zip -qr "$GITHUB_WORKSPACE/FATIHA-complete-source.zip" . \\
+            -x ".git/*" ".dart_tool/*" "build/*" ".flutter-plugins" ".flutter-plugins-dependencies"
+
+      - name: Upload complete source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: FATIHA-complete-source-v0.8
+          path: FATIHA-complete-source.zip
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: flutter build apk --debug
