@@ -154,19 +154,13 @@ jobs:
                   marker = 'compileOptions {'
                   if marker not in s:
                       raise SystemExit('Could not find compileOptions in app/build.gradle.kts')
-                  s = s.replace(marker, marker + '\
-        isCoreLibraryDesugaringEnabled = true', 1)
+                  s = s.replace(marker, marker + '\\n        isCoreLibraryDesugaringEnabled = true', 1)
               if 'coreLibraryDesugaring(' not in s:
                   marker = 'dependencies {'
                   if marker not in s:
-                      s += '\
-dependencies {\
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\
-}\
-'
+                      s += '\\ndependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\\n}\\n'
                   else:
-                      s = s.replace(marker, marker + '\
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', 1)
+                      s = s.replace(marker, marker + '\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', 1)
           elif gradle_groovy.exists():
               p = gradle_groovy
               s = p.read_text()
@@ -174,19 +168,13 @@ dependencies {\
                   marker = 'compileOptions {'
                   if marker not in s:
                       raise SystemExit('Could not find compileOptions in app/build.gradle')
-                  s = s.replace(marker, marker + '\
-        coreLibraryDesugaringEnabled true', 1)
+                  s = s.replace(marker, marker + '\\n        coreLibraryDesugaringEnabled true', 1)
               if 'coreLibraryDesugaring ' not in s:
                   marker = 'dependencies {'
                   if marker not in s:
-                      s += '\
-dependencies {\
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"\
-}\
-'
+                      s += '\\ndependencies {\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"\\n}\\n'
                   else:
-                      s = s.replace(marker, marker + '\
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"', 1)
+                      s = s.replace(marker, marker + '\\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"', 1)
           else:
               raise SystemExit('Android app Gradle build file was not found')
           # Repair literal backslash-n sequences accidentally written by the
