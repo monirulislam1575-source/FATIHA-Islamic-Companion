@@ -1,4 +1,4 @@
-name: FATIHA v0.4 Android CI # Rebuild refined glossy Emerald-Ivory-Gold home UI
+name: FATIHA v0.4 Android CI # Apply exact approved emerald-gold four-column home reference redesign
 
 "on":
   workflow_dispatch:
