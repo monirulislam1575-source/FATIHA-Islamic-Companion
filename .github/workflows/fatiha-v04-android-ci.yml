@@ -80,17 +80,6 @@ jobs:
           echo "Flutter project: $PROJECT_DIR"
           find "$PROJECT_DIR" -maxdepth 3 -type f | sort | head -120
 
-      - name: Inspect existing Dua and Amal content contracts
-        working-directory: ${{ env.PROJECT_DIR }}
-        shell: bash
-        run: |
-          for file in lib/models/islamic_content.dart lib/repositories/content_repository.dart lib/data/local_database.dart lib/data/daily_adhkar_seed.dart; do
-            echo "===== $file ====="
-            if [ -f "$file" ]; then sed -n '1,240p' "$file"; else echo "MISSING"; fi
-          done
-          echo "===== Dua/Amal screen structure ====="
-          grep -nE 'class |_categories|category|_edit\(|_delete\(|_repo\.|sourceReference|authenticityNote|fadilatBn|audioUrl|FutureBuilder' lib/screens/dua_amal_screen.dart | head -220
-
       - name: Prevent repeated content reloads on every rebuild
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
