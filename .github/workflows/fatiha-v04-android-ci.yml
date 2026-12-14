@@ -9,6 +9,7 @@ name: FATIHA v0.4 Android CI # Apply exact approved emerald-gold four-column hom
       - 'FATIHA_v0.4_Audio_Controls_Update.zip'
       - '.github/workflows/fatiha-v04-android-ci.yml'
       - 'v08_patch/**'
+      - 'docs/ui/**'
 
 permissions:
   actions: read
