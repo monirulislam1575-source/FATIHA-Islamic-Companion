@@ -43,7 +43,7 @@ jobs:
           curl --fail --location --retry 3 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/monirulislam1575-source/FATIHA-Islamic-Companion/actions/artifacts/16380890333/zip" \
+            "https://api.github.com/repos/monirulislam1575-source/FATIHA-Islamic-Companion/actions/artifacts/16722215420/zip" \
             --output /tmp/fatiha-v07-source/source-artifact.zip
           unzip -tq /tmp/fatiha-v07-source/source-artifact.zip
           unzip -q /tmp/fatiha-v07-source/source-artifact.zip -d source/fatiha_android
@@ -212,7 +212,7 @@ jobs:
       - name: Apply Quran reader module
         run: python3 v08_patch/apply_quran_reader.py
 
-      - name: Configure Flutter test SDK and remove generated placeholder
+      - name: Apply approved Premium Emerald UI redesign\n        run: python3 docs/ui/apply_premium_emerald_redesign.py\n\n      - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
