@@ -85,14 +85,37 @@ quick = r'''class _QuickTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(17),
       onTap: onTap ?? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SimpleSectionScreen(title: title.replaceAll('\n', ' '), subtitle: subtitle))),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(7, 12, 7, 9),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: FatihaColors.line), boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 7, offset: Offset(0, 2))]),
+        padding: const EdgeInsets.fromLTRB(7, 7, 7, 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFFFFFFFF), Color(0xFFF9FBF8), Color(0xFFF0F5EF)],
+          ),
+          border: Border.all(color: FatihaColors.gold.withValues(alpha: .32), width: 0.8),
+          boxShadow: const [
+            BoxShadow(color: Color(0x14174B3A), blurRadius: 12, offset: Offset(0, 5)),
+            BoxShadow(color: Color(0xBFFFFFFF), blurRadius: 2, offset: Offset(-1, -1)),
+          ],
+        ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 43, height: 43, decoration: BoxDecoration(color: FatihaColors.mist, borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: FatihaColors.emerald, size: 25)),
-          const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5, height: 1.18, color: FatihaColors.ink)),
-          const SizedBox(height: 3),
-          Text(subtitle, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, color: FatihaColors.muted)),
+          Container(
+            width: 40, height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFFF5F8F3), Color(0xFFE3EEE5)],
+              ),
+              border: Border.all(color: FatihaColors.white, width: 1.2),
+              boxShadow: const [BoxShadow(color: Color(0x10174B3A), blurRadius: 5, offset: Offset(0, 2))],
+            ),
+            child: Icon(icon, color: FatihaColors.emerald, size: 23),
+          ),
+          const SizedBox(height: 5),
+          Text(title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11.2, height: 1.12, color: FatihaColors.ink)),
+          const SizedBox(height: 2),
+          Text(subtitle, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9, height: 1.0, color: FatihaColors.muted)),
         ]),
       ),
     ),
