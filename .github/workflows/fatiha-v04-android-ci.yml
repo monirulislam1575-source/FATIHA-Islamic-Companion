@@ -36,6 +36,8 @@ jobs:
 
       - name: Restore complete validated FATIHA source (Dua, Tasbih, Qibla, Audio)
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p source/fatiha_android /tmp/fatiha-v07-source
           curl --fail --location --retry 3 \
