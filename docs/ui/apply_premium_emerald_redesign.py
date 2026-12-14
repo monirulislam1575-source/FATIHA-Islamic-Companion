@@ -83,7 +83,7 @@ quick = r'''class _QuickTile extends StatelessWidget {
     borderRadius: BorderRadius.circular(17),
     child: InkWell(
       borderRadius: BorderRadius.circular(17),
-      onTap: onTap ?? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SimpleSectionScreen(title: title.replaceAll('\\n', ' '), subtitle: subtitle))),
+      onTap: onTap ?? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SimpleSectionScreen(title: title.replaceAll('\n', ' '), subtitle: subtitle))),
       child: Container(
         padding: const EdgeInsets.fromLTRB(7, 12, 7, 9),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: FatihaColors.line), boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 7, offset: Offset(0, 2))]),
