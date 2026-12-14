@@ -31,7 +31,7 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
   final db=await _db;final w=<String>[];final a=<Object>[];
   if(!widget.favoritesOnly&&_type!='সব'){w.add('type = ?');a.add(_type);}
   if(widget.favoritesOnly||_onlyFavorites)w.add('is_favorite = 1');
-  final q=_search.text.trim();if(q.isNotEmpty){w.add('(title_bn LIKE ? OR meaning_bn LIKE ? OR category LIKE ? OR source_reference LIKE ?)');final p='%'+q+'%';a.addAll([p,p,p,p]);}
+  final q=_search.text.trim();if(q.isNotEmpty){w.add('(title_bn LIKE ? OR arabic_text LIKE ? OR meaning_bn LIKE ? OR category LIKE ? OR source_reference LIKE ?)');final p='%'+q+'%';a.addAll([p,p,p,p,p]);}
   return db.query('hadith_items',where:w.isEmpty?null:w.join(' AND '),whereArgs:a,orderBy:'id ASC');
  }
  @override void initState(){super.initState();_future=_load();}
@@ -42,14 +42,18 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
  Widget build(BuildContext context) {
   return Scaffold(
    appBar: AppBar(title: Text(widget.favoritesOnly ? 'প্রিয় হাদিস ও উপদেশ' : 'হাদিস ও উপদেশ')),
+   floatingActionButton: widget.favoritesOnly ? null : FloatingActionButton.extended(
+    onPressed:_addItem,icon:const Icon(Icons.add),label:const Text('কনটেন্ট যোগ করুন'),
+    backgroundColor:FatihaColors.emerald,foregroundColor:Colors.white,
+   ),
    body: Column(children: [
     if (!widget.favoritesOnly)
      Padding(padding:const EdgeInsets.fromLTRB(16,14,16,8),child:TextField(controller:_search,onChanged:(_) => _refresh(),decoration:InputDecoration(hintText:'হাদিস, বিষয় বা উপদেশ খুঁজুন',prefixIcon:const Icon(Icons.search),filled:true,fillColor:FatihaColors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide.none)))),
     if (!widget.favoritesOnly)
      Padding(padding:const EdgeInsets.fromLTRB(14,4,14,10),child:Wrap(spacing:8,children:[
       for(final t in ['সব','হাদিস','উপদেশ'])
-       ChoiceChip(label:Text(t),selected:!_onlyFavorites&&_type==t,onSelected:(_){_type=t;_onlyFavorites=false;_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
-      ChoiceChip(label:const Text('প্রিয়'),selected:_onlyFavorites,onSelected:(v){_onlyFavorites=v;_type='সব';_refresh();},selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
+       ChoiceChip(label:Text(t),selected:!_onlyFavorites&&_type==t,onSelected:(_)=>_selectFilter(t),selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
+      ChoiceChip(label:const Text('প্রিয়'),selected:_onlyFavorites,onSelected:(v)=>_selectFilter('সব',favorites:v),selectedColor:FatihaColors.mist,labelStyle:const TextStyle(color:FatihaColors.emerald,fontWeight:FontWeight.w600)),
      ])),
     Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:_future,builder:(context,snapshot){
      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
@@ -78,6 +82,14 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
             const SizedBox(width:8),
             Expanded(child:Text(item['category'] as String,style:const TextStyle(color:FatihaColors.muted,fontSize:11))),
             IconButton(visualDensity:VisualDensity.compact,onPressed:()=>_toggle(item),icon:Icon(favorite?Icons.bookmark:Icons.bookmark_border,color:FatihaColors.gold)),
+            PopupMenuButton<String>(
+             tooltip:'কনটেন্ট পরিচালনা',
+             onSelected:(v){if(v=='edit')_editItem(item);if(v=='delete')_deleteItem(item);},
+             itemBuilder:(_)=>const[
+              PopupMenuItem(value:'edit',child:Text('সম্পাদনা')),
+              PopupMenuItem(value:'delete',child:Text('মুছে ফেলুন')),
+             ],
+            ),
            ]),
            Text(item['title_bn'] as String,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold,color:FatihaColors.ink)),
            const SizedBox(height:10),
@@ -97,6 +109,79 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
  );
 }
 
+}
+
+
+class _HadithEditorDialog extends StatefulWidget {
+ const _HadithEditorDialog({this.item});
+ final Map<String,Object?>? item;
+ @override State<_HadithEditorDialog> createState()=>_HadithEditorDialogState();
+}
+class _HadithEditorDialogState extends State<_HadithEditorDialog> {
+ final _form=GlobalKey<FormState>();
+ late final TextEditingController _category,_title,_arabic,_meaning,_lesson,_source,_grade,_url;
+ String _type='হাদিস';
+ @override void initState(){
+  super.initState();
+  final x=widget.item;
+  _type=x?['type'] as String? ?? 'হাদিস';
+  _category=TextEditingController(text:x?['category'] as String? ?? '');
+  _title=TextEditingController(text:x?['title_bn'] as String? ?? '');
+  _arabic=TextEditingController(text:x?['arabic_text'] as String? ?? '');
+  _meaning=TextEditingController(text:x?['meaning_bn'] as String? ?? '');
+  _lesson=TextEditingController(text:x?['explanation_bn'] as String? ?? '');
+  _source=TextEditingController(text:x?['source_reference'] as String? ?? '');
+  _grade=TextEditingController(text:x?['authenticity'] as String? ?? '');
+  _url=TextEditingController(text:x?['source_url'] as String? ?? '');
+ }
+ @override void dispose(){
+  for(final c in [_category,_title,_arabic,_meaning,_lesson,_source,_grade,_url]){c.dispose();}
+  super.dispose();
+ }
+ Widget _field(String label,TextEditingController c,{int lines=1,bool required=true}){
+  return Padding(padding:const EdgeInsets.only(bottom:10),child:TextFormField(
+   controller:c,maxLines:lines,
+   textDirection:identical(c,_arabic)?TextDirection.rtl:TextDirection.ltr,
+   decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
+   validator:required?(v)=>(v==null||v.trim().isEmpty)?'এই ঘরটি পূরণ করুন':null:null,
+  ));
+ }
+ @override Widget build(BuildContext context){
+  return AlertDialog(
+   title:Text(widget.item==null?'নতুন কনটেন্ট যোগ করুন':'কনটেন্ট সম্পাদনা'),
+   content:SizedBox(width:460,child:Form(key:_form,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+    DropdownButtonFormField<String>(
+     value:_type,decoration:const InputDecoration(labelText:'ধরন',border:OutlineInputBorder()),
+     items:const[
+      DropdownMenuItem(value:'হাদিস',child:Text('হাদিস')),
+      DropdownMenuItem(value:'উপদেশ',child:Text('উপদেশ')),
+     ],
+     onChanged:(v){if(v!=null)setState(()=>_type=v);},
+    ),
+    const SizedBox(height:10),
+    _field('বিষয় / ক্যাটাগরি',_category),
+    _field('শিরোনাম (বাংলা)',_title),
+    _field('আরবি মূল পাঠ',_arabic,lines:3),
+    _field('বাংলা অর্থ / অনুবাদ',_meaning,lines:3),
+    _field('শিক্ষা ও ব্যাখ্যা',_lesson,lines:3),
+    _field('উৎস / রেফারেন্স',_source),
+    _field('মান / গ্রেড',_grade),
+    _field('উৎসের লিংক (ঐচ্ছিক)',_url,required:false),
+   ]))),
+   actions:[
+    TextButton(onPressed:()=>Navigator.pop(context),child:const Text('বাতিল')),
+    FilledButton(onPressed:(){
+     if(!_form.currentState!.validate())return;
+     Navigator.pop(context,{
+      'type':_type,'category':_category.text.trim(),'title_bn':_title.text.trim(),
+      'arabic_text':_arabic.text.trim(),'meaning_bn':_meaning.text.trim(),
+      'explanation_bn':_lesson.text.trim(),'source_reference':_source.text.trim(),
+      'authenticity':_grade.text.trim(),'source_url':_url.text.trim(),
+     });
+    },child:Text(widget.item==null?'যোগ করুন':'সংরক্ষণ')),
+   ],
+  );
+ }
 }
 
 class _HadithDetail extends StatelessWidget {
