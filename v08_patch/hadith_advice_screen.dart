@@ -97,6 +97,8 @@ class _HadithAdviceScreenState extends State<HadithAdviceScreen>{
  );
 }
 
+}
+
 class _HadithDetail extends StatelessWidget {
  const _HadithDetail({required this.item});
  final Map<String,Object?> item;
