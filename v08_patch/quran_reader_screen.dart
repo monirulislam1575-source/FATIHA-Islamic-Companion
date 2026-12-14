@@ -9,60 +9,225 @@ class QuranReaderScreen extends StatefulWidget {
   @override
   State<QuranReaderScreen> createState() => _QuranReaderScreenState();
 }
+
 class _QuranReaderScreenState extends State<QuranReaderScreen> {
-  bool loading=true; String? error; String query=''; int mode=0;
-  List<Map<String,dynamic>> surahs=[]; Set<String> bookmarks={};
-  @override void initState(){super.initState(); load();}
-  Future<void> load() async {
+  bool loading = true;
+  String? error;
+  String query = '';
+  int mode = 0;
+  List<Map<String, dynamic>> surahs = [];
+  Set<String> bookmarks = {};
+
+  @override
+  void initState() { super.initState(); loadSurahs(); }
+
+  Future<void> loadSurahs() async {
+    setState(() { loading = true; error = null; });
     try {
-      final prefs=await SharedPreferences.getInstance();
-      final r=await http.get(Uri.parse('https://api.alquran.cloud/v1/surah')).timeout(const Duration(seconds:20));
-      if(r.statusCode!=200) throw Exception('HTTP ${r.statusCode}');
-      final d=((jsonDecode(r.body) as Map)['data'] as List).cast<Map<String,dynamic>>();
-      if(!mounted)return; setState(()=>{surahs=d,bookmarks=(prefs.getStringList('fatiha_quran_bookmarks_v1')??[]).toSet(),loading=false,error=null});
-    } catch(_){if(mounted)setState(()=>{loading=false,error='কুরআনের সূচি পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});}
+      final prefs = await SharedPreferences.getInstance();
+      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah')).timeout(const Duration(seconds: 25));
+      if (response.statusCode != 200) throw Exception('Surah list request failed');
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = (body['data'] as List).cast<Map<String, dynamic>>();
+      if (!mounted) return;
+      setState(() {
+        surahs = data;
+        bookmarks = (prefs.getStringList('fatiha_quran_bookmarks_v1') ?? <String>[]).toSet();
+        loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { loading = false; error = 'কুরআনের সূচি আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'; });
+    }
   }
-  Future<void> bookmark(String key) async {
-    setState(()=>bookmarks.contains(key)?bookmarks.remove(key):bookmarks.add(key));
-    final p=await SharedPreferences.getInstance(); await p.setStringList('fatiha_quran_bookmarks_v1',bookmarks.toList());
+
+  Future<void> toggleBookmark(String key) async {
+    final next = Set<String>.from(bookmarks);
+    if (next.contains(key)) { next.remove(key); } else { next.add(key); }
+    setState(() { bookmarks = next; });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('fatiha_quran_bookmarks_v1', next.toList());
   }
-  @override Widget build(BuildContext context){
-    final list=surahs.where((s)=>'${s['number']} ${s['name']} ${s['englishName']}'.toLowerCase().contains(query.toLowerCase())).toList();
-    return Scaffold(appBar:AppBar(title:const Text('আল-কুরআন'),centerTitle:true),
-      body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(error!),FilledButton(onPressed:load,child:const Text('আবার চেষ্টা করুন'))])):Column(children:[
-        Padding(padding:const EdgeInsets.all(12),child:SegmentedButton<int>(segments:const [ButtonSegment(value:0,label:Text('সূরা')),ButtonSegment(value:1,label:Text('পারা'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first))),
-        if(mode==0) Padding(padding:const EdgeInsets.fromLTRB(14,0,14,10),child:TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'সূরার নাম বা নম্বর লিখুন'))),
-        Expanded(child:mode==0?ListView.separated(padding:const EdgeInsets.all(12),itemCount:list.length,separatorBuilder:(_,__)=>const Divider(),itemBuilder:(c,i){final s=list[i];return ListTile(leading:CircleAvatar(child:Text('${s['number']}')),title:Text('${s['englishName']} · ${s['name']}'),subtitle:Text('${s['englishNameTranslation']} · ${s['numberOfAyahs']} আয়াত'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>QuranTextScreen(surah:s,bookmarks:bookmarks,onBookmark:bookmark)));}):ListView.builder(itemCount:30,itemBuilder:(c,i)=>ListTile(leading:CircleAvatar(child:Text('${i+1}')),title:Text('পারা ${i+1}'),subtitle:const Text('আরবি পাঠ ও বাংলা অর্থ'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>QuranTextScreen(juz:i+1,bookmarks:bookmarks,onBookmark:bookmark)))))),
-      ]));
+
+  void openReader({Map<String, dynamic>? surah, int? juz}) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => QuranTextScreen(surah: surah, juz: juz, bookmarks: bookmarks, onBookmark: toggleBookmark),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = surahs.where((s) {
+      final text = '${s['number']} ${s['name']} ${s['englishName']} ${s['englishNameTranslation']}';
+      return text.toLowerCase().contains(query.toLowerCase());
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('আল-কুরআন'), centerTitle: true),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(error!, textAlign: TextAlign.center),
+                  FilledButton(onPressed: loadSurahs, child: const Text('আবার চেষ্টা করুন')),
+                ]))
+              : Column(children: [
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment<int>(value: 0, label: Text('সূরা')),
+                        ButtonSegment<int>(value: 1, label: Text('পারা')),
+                      ],
+                      selected: <int>{mode},
+                      onSelectionChanged: (v) => setState(() { mode = v.first; }),
+                    ),
+                  ),
+                  if (mode == 0)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                      child: TextField(
+                        onChanged: (v) => setState(() { query = v; }),
+                        decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'সূরার নাম বা নম্বর লিখুন'),
+                      ),
+                    ),
+                  Expanded(
+                    child: mode == 0
+                        ? ListView.separated(
+                            padding: const EdgeInsets.all(12),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final s = filtered[index];
+                              return ListTile(
+                                leading: CircleAvatar(child: Text('${s['number']}')),
+                                title: Text('${s['englishName']} · ${s['name']}'),
+                                subtitle: Text('${s['englishNameTranslation']} · ${s['numberOfAyahs']} আয়াত'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => openReader(surah: s),
+                              );
+                            },
+                          )
+                        : ListView.builder(
+                            itemCount: 30,
+                            itemBuilder: (context, index) {
+                              final n = index + 1;
+                              return ListTile(
+                                leading: CircleAvatar(child: Text('$n')),
+                                title: Text('পারা $n'),
+                                subtitle: const Text('আরবি কুরআন ও বাংলা অর্থ'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => openReader(juz: n),
+                              );
+                            },
+                          ),
+                  ),
+                ]),
+    );
   }
 }
 
 class QuranTextScreen extends StatefulWidget {
-  final Map<String,dynamic>? surah; final int? juz; final Set<String> bookmarks; final Future<void> Function(String) onBookmark;
-  const QuranTextScreen({super.key,this.surah,this.juz,required this.bookmarks,required this.onBookmark});
-  @override State<QuranTextScreen> createState()=>_QuranTextScreenState();
+  final Map<String, dynamic>? surah;
+  final int? juz;
+  final Set<String> bookmarks;
+  final Future<void> Function(String) onBookmark;
+
+  const QuranTextScreen({super.key, this.surah, this.juz, required this.bookmarks, required this.onBookmark});
+  @override
+  State<QuranTextScreen> createState() => _QuranTextScreenState();
 }
-class _QuranTextScreenState extends State<QuranTextScreen>{
-  bool loading=true; String? error; List<dynamic> ar=[]; List<dynamic> bn=[];
-  @override void initState(){super.initState();load();}
-  Future<void> load() async {
-    try{
-      final n=widget.surah?['number']??widget.juz;
-      final kind=widget.surah==null?'juz':'surah';
-      final r=await http.get(Uri.parse('https://api.alquran.cloud/v1/$kind/$n/editions/quran-uthmani,bn.bengali')).timeout(const Duration(seconds:25));
-      if(r.statusCode!=200)throw Exception();
-      final d=((jsonDecode(r.body) as Map)['data'] as List);
-      if(d.length<2)throw Exception();
-      if(!mounted)return;setState(()=>{ar=d[0]['ayahs'] as List,bn=d[1]['ayahs'] as List,loading=false});
-    }catch(_){if(mounted)setState(()=>{loading=false,error='পাঠ লোড করা যায়নি। আবার চেষ্টা করুন।'});}
+
+class _QuranTextScreenState extends State<QuranTextScreen> {
+  bool loading = true;
+  String? error;
+  List<dynamic> arabicAyahs = [];
+  List<dynamic> bengaliAyahs = [];
+
+  @override
+  void initState() { super.initState(); loadAyahs(); }
+
+  Future<void> loadAyahs() async {
+    try {
+      final int number;
+      final String type;
+      if (widget.surah != null) {
+        number = widget.surah!['number'] as int;
+        type = 'surah';
+      } else {
+        number = widget.juz!;
+        type = 'juz';
+      }
+      final uri = Uri.parse('https://api.alquran.cloud/v1/$type/$number/editions/quran-uthmani,bn.bengali');
+      final response = await http.get(uri).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) throw Exception('Ayah request failed');
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final editions = body['data'] as List<dynamic>;
+      if (editions.length < 2) throw Exception('Missing editions');
+      final ar = editions[0]['ayahs'] as List<dynamic>;
+      final bn = editions[1]['ayahs'] as List<dynamic>;
+      if (ar.length != bn.length) throw Exception('Ayah count mismatch');
+      if (!mounted) return;
+      setState(() { arabicAyahs = ar; bengaliAyahs = bn; loading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { loading = false; error = 'কুরআনের আয়াত লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'; });
+    }
   }
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.surah?['englishName']??'পারা ${widget.juz}')),body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Text(error!)):ListView.builder(padding:const EdgeInsets.all(12),itemCount:ar.length,itemBuilder:(c,i){
-    final a=ar[i] as Map;final b=bn[i] as Map;final sn=a['surah']?['number']??widget.surah?['number']??0;final no=a['numberInSurah'];final key='$sn:$no';final saved=widget.bookmarks.contains(key);
-    return Card(margin:const EdgeInsets.only(bottom:10),child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Row(children:[Text('আয়াত $no',style:const TextStyle(color:FatihaColors.muted)),const Spacer(),IconButton(onPressed:()=>widget.onBookmark(key),icon:Icon(saved?Icons.bookmark:Icons.bookmark_border,color:FatihaColors.emerald))]),
-      Text(a['text'],textAlign:TextAlign.right,textDirection:TextDirection.rtl,style:const TextStyle(fontSize:27,height:2,color:FatihaColors.ink)),
-      const SizedBox(height:12),Text(b['text'],style:const TextStyle(fontSize:15,height:1.7,color:FatihaColors.ink)),
-      const SizedBox(height:6),Text('সূরা $sn · আয়াত $no',style:const TextStyle(fontSize:11,color:FatihaColors.muted))
-    ])));
-  }));
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.surah != null ? widget.surah!['englishName'].toString() : 'পারা ${widget.juz}';
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(error!, textAlign: TextAlign.center),
+                  FilledButton(onPressed: loadAyahs, child: const Text('আবার চেষ্টা করুন')),
+                ]))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: arabicAyahs.length,
+                  itemBuilder: (context, index) {
+                    final a = arabicAyahs[index] as Map<String, dynamic>;
+                    final b = bengaliAyahs[index] as Map<String, dynamic>;
+                    final surahData = a['surah'];
+                    final int surahNumber = surahData is Map && surahData['number'] is int
+                        ? surahData['number'] as int
+                        : (widget.surah?['number'] as int? ?? 0);
+                    final ayahNumber = a['numberInSurah'];
+                    final key = '$surahNumber:$ayahNumber';
+                    final saved = widget.bookmarks.contains(key);
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(children: [
+                              Text('আয়াত $ayahNumber', style: const TextStyle(color: FatihaColors.muted)),
+                              const Spacer(),
+                              IconButton(
+                                tooltip: 'বুকমার্ক',
+                                onPressed: () => widget.onBookmark(key),
+                                icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border, color: FatihaColors.emerald),
+                              ),
+                            ]),
+                            Text(a['text'] as String, textAlign: TextAlign.right, textDirection: TextDirection.rtl,
+                              style: const TextStyle(fontSize: 27, height: 2, color: FatihaColors.ink)),
+                            const SizedBox(height: 12),
+                            Text(b['text'] as String, style: const TextStyle(fontSize: 15, height: 1.7, color: FatihaColors.ink)),
+                            const SizedBox(height: 6),
+                            Text('সূরা $surahNumber · আয়াত $ayahNumber', style: const TextStyle(fontSize: 11, color: FatihaColors.muted)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
 }
