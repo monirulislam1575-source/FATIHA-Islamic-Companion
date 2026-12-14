@@ -35,24 +35,25 @@ jobs:
           cache: true
 
       - name: Restore complete validated FATIHA source (Dua, Tasbih, Qibla, Audio)
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           mkdir -p source/fatiha_android /tmp/fatiha-v07-source
           curl --fail --location --retry 3 \
-            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/monirulislam1575-source/FATIHA-Islamic-Companion/actions/artifacts/16722215420/zip" \
             --output /tmp/fatiha-v07-source/source-artifact.zip
           unzip -tq /tmp/fatiha-v07-source/source-artifact.zip
-          unzip -q /tmp/fatiha-v07-source/source-artifact.zip -d source/fatiha_android
-          test -f source/fatiha_android/pubspec.yaml
-          test -f source/fatiha_android/lib/data/daily_adhkar_seed.dart
-          test -f source/fatiha_android/lib/screens/tasbih_counter_screen.dart
-          test -f source/fatiha_android/lib/screens/qibla_compass_screen.dart
-          echo "Restored complete source tree with Dua seed, Tasbih and live Qibla modules."
-
+          unzip -q -o /tmp/fatiha-v07-source/source-artifact.zip -d source/fatiha_android
+          echo "Restored archive contents:"
+          find source/fatiha_android -maxdepth 4 -type f | sort | head -80
+          PROJECT_ROOT="$(find source/fatiha_android -name pubspec.yaml -print -quit | xargs -r dirname)"
+          test -n "$PROJECT_ROOT"
+          test -f "$PROJECT_ROOT/lib/data/daily_adhkar_seed.dart"
+          test -f "$PROJECT_ROOT/lib/screens/tasbih_counter_screen.dart"
+          test -f "$PROJECT_ROOT/lib/screens/qibla_compass_screen.dart"
+          echo "Restored Flutter project: $PROJECT_ROOT"
+          echo "$PROJECT_ROOT" > /tmp/fatiha_project_root.txt
       - name: Fix Tasbih daily total double-count on target completion
         shell: bash
         run: |
