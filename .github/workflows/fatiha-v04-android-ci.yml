@@ -206,6 +206,9 @@ jobs:
       - name: Apply Ramadan guide content and navigation
         run: python3 v08_patch/apply_ramadan_guide.py
 
+      - name: Apply Hadith and Advice module
+        run: python3 v08_patch/apply_hadith_advice.py
+
       - name: Apply Quran reader module
         run: python3 v08_patch/apply_quran_reader.py
 
