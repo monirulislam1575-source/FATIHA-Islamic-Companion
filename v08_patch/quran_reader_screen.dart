@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
@@ -139,13 +140,78 @@ class QuranTextScreen extends StatefulWidget {
 }
 
 class _QuranTextScreenState extends State<QuranTextScreen> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  int? _currentAyahIndex;
+  bool _isPlaying = false;
+  bool _playSurahQueue = false;
+  Set<String> _localBookmarks = <String>{};
   bool loading = true;
   String? error;
   List<dynamic> arabicAyahs = [];
   List<dynamic> bengaliAyahs = [];
 
   @override
-  void initState() { super.initState(); loadAyahs(); }
+  void initState() {
+    super.initState();
+    _localBookmarks = Set<String>.from(widget.bookmarks);
+    _audioPlayer.onPlayerStateChanged.listen((state) {
+      if (mounted) setState(() => _isPlaying = state == PlayerState.playing);
+    });
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (_playSurahQueue && _currentAyahIndex != null) {
+        final next = _currentAyahIndex! + 1;
+        if (next < arabicAyahs.length) {
+          _playAyah(next, continueQueue: true);
+        } else if (mounted) {
+          setState(() { _playSurahQueue = false; _isPlaying = false; });
+        }
+      }
+    });
+    loadAyahs();
+  }
+
+  Future<void> _playAyah(int index, {bool continueQueue = false}) async {
+    if (index < 0 || index >= arabicAyahs.length) return;
+    final ayah = arabicAyahs[index] as Map<String, dynamic>;
+    final globalNumber = ayah['number'];
+    if (globalNumber is! int) return;
+    if (mounted) setState(() {
+      _currentAyahIndex = index;
+      if (!continueQueue) _playSurahQueue = false;
+    });
+    await _audioPlayer.stop();
+    await _audioPlayer.play(UrlSource('https://cdn.islamic.network/quran/audio/64/ar.alafasy/$globalNumber.mp3'));
+  }
+
+  Future<void> _playWholeSurah() async {
+    if (arabicAyahs.isEmpty) return;
+    if (mounted) setState(() => _playSurahQueue = true);
+    await _playAyah(0, continueQueue: true);
+  }
+
+  Future<void> _toggleAudio() async {
+    if (_isPlaying) {
+      await _audioPlayer.pause();
+    } else if (_currentAyahIndex != null) {
+      await _audioPlayer.resume();
+    } else {
+      await _playWholeSurah();
+    }
+  }
+
+  Future<void> _toggleLocalBookmark(String key) async {
+    setState(() {
+      if (_localBookmarks.contains(key)) { _localBookmarks.remove(key); }
+      else { _localBookmarks.add(key); }
+    });
+    await widget.onBookmark(key);
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
 
   Future<void> loadAyahs() async {
     try {
@@ -179,7 +245,21 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
   Widget build(BuildContext context) {
     final title = widget.surah != null ? widget.surah!['englishName'].toString() : 'পারা ${widget.juz}';
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            tooltip: 'পুরো সূরা চালান',
+            onPressed: loading || error != null ? null : _playWholeSurah,
+            icon: const Icon(Icons.play_circle_fill),
+          ),
+          IconButton(
+            tooltip: _isPlaying ? 'বিরতি' : 'চালু / আবার শুরু',
+            onPressed: loading || error != null ? null : _toggleAudio,
+            icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_outline),
+          ),
+        ],
+      ),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : error != null
@@ -199,8 +279,10 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
                         : (widget.surah?['number'] as int? ?? 0);
                     final ayahNumber = a['numberInSurah'];
                     final key = '$surahNumber:$ayahNumber';
-                    final saved = widget.bookmarks.contains(key);
+                    final saved = _localBookmarks.contains(key);
+                    final isCurrent = _currentAyahIndex == index;
                     return Card(
+                      color: isCurrent ? FatihaColors.gold.withValues(alpha: 0.16) : null,
                       margin: const EdgeInsets.only(bottom: 10),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -209,10 +291,14 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
                           children: [
                             Row(children: [
                               Text('আয়াত $ayahNumber', style: const TextStyle(color: FatihaColors.muted)),
-                              const Spacer(),
+                              IconButton(
+                                tooltip: 'আয়াত চালান',
+                                onPressed: () => _playAyah(index),
+                                icon: Icon(_currentAyahIndex == index && _isPlaying ? Icons.graphic_eq : Icons.play_arrow, color: FatihaColors.emerald),
+                              ),
                               IconButton(
                                 tooltip: 'বুকমার্ক',
-                                onPressed: () => widget.onBookmark(key),
+                                onPressed: () => _toggleLocalBookmark(key),
                                 icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border, color: FatihaColors.emerald),
                               ),
                             ]),
@@ -220,6 +306,8 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
                               style: const TextStyle(fontSize: 27, height: 2, color: FatihaColors.ink)),
                             const SizedBox(height: 12),
                             Text(b['text'] as String, style: const TextStyle(fontSize: 15, height: 1.7, color: FatihaColors.ink)),
+                            const SizedBox(height: 8),
+                            Text('তিলাওয়াত: মিশারি রাশিদ আল-আফাসি · Al Quran Cloud', style: const TextStyle(fontSize: 10, color: FatihaColors.muted)),
                             const SizedBox(height: 6),
                             Text('সূরা $surahNumber · আয়াত $ayahNumber', style: const TextStyle(fontSize: 11, color: FatihaColors.muted)),
                           ],
