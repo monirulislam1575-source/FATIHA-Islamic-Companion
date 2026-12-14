@@ -249,7 +249,7 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
         title: Text(title),
         actions: [
           IconButton(
-            tooltip: 'পুরো সূরা চালান',
+            tooltip: 'এই অংশ চালান',
             onPressed: loading || error != null ? null : _playWholeSurah,
             icon: const Icon(Icons.play_circle_fill),
           ),
@@ -282,7 +282,7 @@ class _QuranTextScreenState extends State<QuranTextScreen> {
                     final saved = _localBookmarks.contains(key);
                     final isCurrent = _currentAyahIndex == index;
                     return Card(
-                      color: isCurrent ? FatihaColors.gold.withValues(alpha: 0.16) : null,
+                      color: isCurrent ? FatihaColors.emerald.withOpacity(0.10) : null,
                       margin: const EdgeInsets.only(bottom: 10),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
