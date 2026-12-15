@@ -8,7 +8,33 @@ if not asset_source.is_file():
     raise SystemExit('Blended Fatiha home banner asset is missing.')
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
-shutil.copy2(asset_source, assets / 'fatiha_home_portrait.webp')
+shutil.copy2(asset_source, assets / 'fatiha_home_portrait_source.webp')
+
+# Build a blended banner from the original portrait pixels. The face is not retouched.
+from PIL import Image, ImageFilter, ImageDraw
+import numpy as np
+portrait = Image.open(asset_source).convert('RGB')
+W, H = 1200, 600
+bg = portrait.resize((W, H), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(26))
+tint = Image.new('RGB', (W, H), (5, 67, 49))
+bg = Image.blend(bg, tint, 0.78)
+# Emerald field on the right, feathered into the blurred photo.
+field = Image.new('RGB', (W, H), (4, 76, 55))
+bg.paste(field, (455, 0))
+# Preserve the original portrait unchanged inside a soft-edged foreground mask.
+fg_h = 570
+fg_w = int(portrait.width * fg_h / portrait.height)
+fg = portrait.resize((fg_w, fg_h), Image.Resampling.LANCZOS)
+mask = Image.new('L', (fg_w, fg_h), 0)
+ImageDraw.Draw(mask).ellipse((2, 0, fg_w-2, fg_h+65), fill=255)
+mask = mask.filter(ImageFilter.GaussianBlur(22))
+banner = bg.copy()
+banner.paste(fg, (20, 15), mask)
+# Gold separator and subtle emerald overlay blend the portrait into the card.
+draw = ImageDraw.Draw(banner)
+draw.line((500, 105, 500, 495), fill=(205, 174, 91), width=3)
+banner.save(assets / 'fatiha_home_portrait.webp', 'WEBP', quality=92)
+
 
 home = root / 'lib/screens/home_screen.dart'
 s = home.read_text(encoding='utf-8')
