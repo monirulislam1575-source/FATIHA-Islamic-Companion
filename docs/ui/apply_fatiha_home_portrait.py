@@ -65,13 +65,10 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     ),
     child: Stack(fit: StackFit.expand, children: [
       Image.asset('assets/fatiha_home_portrait.webp', fit: BoxFit.cover),
-      Row(children: [
-        const Expanded(flex: 5, child: SizedBox.expand()),
-        Expanded(
-          flex: 6,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00043D2D), Color(0xCC043D2D), Color(0xF2043D2D)]))),
+      Align(alignment: Alignment.bottomCenter, child: SizedBox(width: double.infinity, child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+        child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
               const Icon(Icons.auto_awesome, color: FatihaColors.paleGold, size: 20),
               const SizedBox(height: 5),
               const Text('السَّلَامُ عَلَيْكُمْ', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 15, fontWeight: FontWeight.w700)),
@@ -82,10 +79,8 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
               const SizedBox(height: 10),
               const Text('FATIHA', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontFamily: 'serif', fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.0)),
               const Text('Islamic Companion', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
-            ]),
-          ),
-        ),
-      ]),
+        ]),
+      )),
     ]),
   );
 }
