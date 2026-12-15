@@ -51,7 +51,7 @@ class _DailyWisdomScreenState extends State<DailyWisdomScreen> {
     final dayKey = today.year * 1000 + int.parse(DateFormatDay.dayOfYear(today).toString());
     final savedDay = prefs.getInt('fatiha_daily_wisdom_day_v1');
     final initial = savedDay == dayKey && saved != null ? saved : (dayKey % _refs.length);
-    if (mounted) setState(() { _index = initial.clamp(0, _refs.length - 1); });
+    if (mounted) setState(() { _index = initial.clamp(0, _refs.length - 1).toInt(); });
     await _fetchAyah();
   }
 
