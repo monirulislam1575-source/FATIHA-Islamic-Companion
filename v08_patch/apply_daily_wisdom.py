@@ -16,7 +16,7 @@ if "import 'daily_wisdom_screen.dart';" not in s:
         anchor = "import 'quran_reader_screen.dart';"
     if anchor not in s:
         raise SystemExit('Could not find a safe home-screen import anchor.')
-    s = s.replace(anchor, anchor + "\\nimport 'daily_wisdom_screen.dart';", 1)
+    s = s.replace(anchor, anchor + "\nimport 'daily_wisdom_screen.dart';", 1)
 
 needle = "const _DailyAyahCard(), const SizedBox(height: 9),"
 addition = """const _DailyAyahCard(), const SizedBox(height: 9),
