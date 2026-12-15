@@ -10,29 +10,43 @@ assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
 shutil.copy2(asset_source, assets / 'fatiha_home_portrait_source.webp')
 
-# Build a blended banner from the original portrait pixels. The face is not retouched.
-from PIL import Image, ImageFilter, ImageDraw
+# Build a seamless, full-bleed home banner from the original photo.
+# The portrait pixels are not retouched; only the surrounding background is softened.
+from PIL import Image, ImageFilter
+import numpy as np
+
 portrait = Image.open(asset_source).convert('RGB')
 W, H = 1200, 600
-bg = portrait.resize((W, H), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(26))
-tint = Image.new('RGB', (W, H), (5, 67, 49))
-bg = Image.blend(bg, tint, 0.78)
-# Emerald field on the right, feathered into the blurred photo.
-field = Image.new('RGB', (W, H), (4, 76, 55))
-bg.paste(field, (455, 0))
-# Preserve the original portrait unchanged inside a soft-edged foreground mask.
-fg_h = 570
+# Use the same photo as a heavily softened, dark emerald backdrop.
+cover_scale = max(W / portrait.width, H / portrait.height)
+cover = portrait.resize((int(portrait.width * cover_scale), int(portrait.height * cover_scale)), Image.Resampling.LANCZOS)
+left = (cover.width - W) // 2
+top = (cover.height - H) // 2
+bg = cover.crop((left, top, left + W, top + H)).filter(ImageFilter.GaussianBlur(34))
+emerald = Image.new('RGB', (W, H), (4, 67, 49))
+bg = Image.blend(bg, emerald, 0.70)
+
+# Fade the emerald text-side over the blurred photo instead of using a hard split.
+x = np.linspace(0.0, 1.0, W, dtype=np.float32)
+fade = np.clip((x - 0.28) / 0.48, 0.0, 1.0)
+fade = (fade * fade * (3.0 - 2.0 * fade) * 0.96)[None, :, None]
+bg_arr = np.asarray(bg, dtype=np.float32)
+green_arr = np.asarray(emerald, dtype=np.float32)[None, None, :]
+blended = (bg_arr * (1.0 - fade) + green_arr * fade).clip(0, 255).astype('uint8')
+banner = Image.fromarray(blended, 'RGB')
+
+# Keep the original photo crisp on the left; feather only its right/bottom/top edges.
+fg_h = 580
 fg_w = int(portrait.width * fg_h / portrait.height)
 fg = portrait.resize((fg_w, fg_h), Image.Resampling.LANCZOS)
-mask = Image.new('L', (fg_w, fg_h), 0)
-ImageDraw.Draw(mask).ellipse((2, 0, fg_w-2, fg_h+65), fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(22))
-banner = bg.copy()
-banner.paste(fg, (20, 15), mask)
-# Gold separator and subtle emerald overlay blend the portrait into the card.
-draw = ImageDraw.Draw(banner)
-draw.line((500, 105, 500, 495), fill=(205, 174, 91), width=3)
-banner.save(assets / 'fatiha_home_portrait.webp', 'WEBP', quality=92)
+yy, xx = np.mgrid[0:fg_h, 0:fg_w]
+right_fade = np.clip((fg_w * 0.88 - xx) / (fg_w * 0.22), 0.0, 1.0)
+top_fade = np.clip(yy / 20.0, 0.0, 1.0)
+bottom_fade = np.clip((fg_h - 1 - yy) / 24.0, 0.0, 1.0)
+alpha = (right_fade * top_fade * bottom_fade * 255).astype('uint8')
+mask = Image.fromarray(alpha, 'L').filter(ImageFilter.GaussianBlur(5))
+banner.paste(fg, (0, 10), mask)
+banner.save(assets / 'fatiha_home_portrait.webp', 'WEBP', quality=94, method=6)
 
 
 home = root / 'lib/screens/home_screen.dart'
