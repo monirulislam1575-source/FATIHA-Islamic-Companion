@@ -214,7 +214,7 @@ jobs:
       - name: Add Security and Special Amal content management
         run: python3 docs/ui/apply_security_amal_module.py
 
-      - name: Configure Flutter test SDK and remove generated placeholder
+      - name: Apply Daily Wisdom module\n        run: python3 v08_patch/apply_daily_wisdom.py\n\n      - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
