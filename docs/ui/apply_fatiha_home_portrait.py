@@ -60,7 +60,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: FatihaColors.gold, width: 1.4),
+      border: Border.all(color: const Color(0x334FC3A1), width: 0.6),
       boxShadow: const [BoxShadow(color: Color(0x44043D2D), blurRadius: 12, offset: Offset(0, 5))],
     ),
     child: Stack(fit: StackFit.expand, children: [
@@ -79,9 +79,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
               const Text('আসসালামু আলাইকুম', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, height: 1.2)),
               const SizedBox(height: 5),
               const Text('আপনার ইবাদতের সঙ্গী', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Container(height: 2, width: 90, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Colors.transparent, FatihaColors.gold, Colors.transparent]), borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               const Text('FATIHA', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontFamily: 'serif', fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.0)),
               const Text('Islamic Companion', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
             ]),
@@ -105,4 +103,4 @@ if 'assets/fatiha_home_portrait.webp' not in p:
     else:
         p += '\nflutter:\n  assets:\n    - assets/fatiha_home_portrait.webp\n'
 pubspec.write_text(p, encoding='utf-8')
-print('Added the original, unretouched Fatiha portrait to the home welcome banner.')
+print('Applied the seamless emerald Fatiha welcome banner with no gold divider.')
