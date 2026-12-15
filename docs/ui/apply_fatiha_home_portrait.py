@@ -16,6 +16,30 @@ from PIL import Image, ImageFilter
 import numpy as np
 
 portrait = Image.open(asset_source).convert('RGB')
+# Remove the greeting embedded in the reference artwork. The original portrait,
+# lanterns, gold ornaments, mosque and border remain untouched.
+import cv2
+source_rgb = np.asarray(portrait)
+source_bgr = cv2.cvtColor(source_rgb, cv2.COLOR_RGB2BGR)
+hh, ww = source_rgb.shape[:2]
+hsv = cv2.cvtColor(source_bgr, cv2.COLOR_BGR2HSV)
+mask = np.zeros((hh, ww), dtype=np.uint8)
+text_regions = [
+    (0.46, 0.09, 0.81, 0.28, 'gold'),
+    (0.37, 0.36, 0.91, 0.55, 'white'),
+    (0.40, 0.55, 0.89, 0.72, 'gold'),
+]
+for x1, y1, x2, y2, kind in text_regions:
+    xa, ya, xb, yb = int(x1*ww), int(y1*hh), int(x2*ww), int(y2*hh)
+    roi = hsv[ya:yb, xa:xb]
+    if kind == 'white':
+        detected = (roi[:,:,2] > 155) & (roi[:,:,1] < 110)
+    else:
+        detected = (roi[:,:,0] >= 12) & (roi[:,:,0] <= 45) & (roi[:,:,1] > 75) & (roi[:,:,2] > 130)
+    local = cv2.dilate(detected.astype(np.uint8)*255, np.ones((5,5), np.uint8), iterations=1)
+    mask[ya:yb, xa:xb] = np.maximum(mask[ya:yb, xa:xb], local)
+clean_bgr = cv2.inpaint(source_bgr, mask, 7, cv2.INPAINT_TELEA)
+portrait = Image.fromarray(cv2.cvtColor(clean_bgr, cv2.COLOR_BGR2RGB))
 W, H = 1200, 300
 # Use the same photo as a heavily softened, dark emerald backdrop.
 cover_scale = max(W / portrait.width, H / portrait.height)
@@ -56,7 +80,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
   const _WelcomeCard();
   @override
   Widget build(BuildContext context) => Container(
-    height: 190,
+    height: 96,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
