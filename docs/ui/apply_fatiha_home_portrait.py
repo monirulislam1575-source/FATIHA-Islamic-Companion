@@ -16,7 +16,7 @@ from PIL import Image, ImageFilter
 import numpy as np
 
 portrait = Image.open(asset_source).convert('RGB')
-W, H = 1200, 600
+W, H = 1200, 300
 # Use the same photo as a heavily softened, dark emerald backdrop.
 cover_scale = max(W / portrait.width, H / portrait.height)
 cover = portrait.resize((int(portrait.width * cover_scale), int(portrait.height * cover_scale)), Image.Resampling.LANCZOS)
@@ -36,7 +36,7 @@ blended = (bg_arr * (1.0 - fade) + green_arr * fade).clip(0, 255).astype('uint8'
 banner = Image.fromarray(blended, 'RGB')
 
 # Keep the original photo crisp on the left; feather only its right/bottom/top edges.
-fg_h = 580
+fg_h = 280
 fg_w = int(portrait.width * fg_h / portrait.height)
 fg = portrait.resize((fg_w, fg_h), Image.Resampling.LANCZOS)
 yy, xx = np.mgrid[0:fg_h, 0:fg_w]
@@ -60,7 +60,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0x334FC3A1), width: 0.6),
+      border: Border.all(color: const Color(0xFFD7B34A), width: 1.1),
       boxShadow: const [BoxShadow(color: Color(0x44043D2D), blurRadius: 12, offset: Offset(0, 5))],
     ),
     child: Stack(fit: StackFit.expand, children: [
