@@ -12,7 +12,6 @@ shutil.copy2(asset_source, assets / 'fatiha_home_portrait_source.webp')
 
 # Build a blended banner from the original portrait pixels. The face is not retouched.
 from PIL import Image, ImageFilter, ImageDraw
-import numpy as np
 portrait = Image.open(asset_source).convert('RGB')
 W, H = 1200, 600
 bg = portrait.resize((W, H), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(26))
