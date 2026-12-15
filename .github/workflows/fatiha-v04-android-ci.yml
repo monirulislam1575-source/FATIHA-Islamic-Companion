@@ -217,6 +217,9 @@ jobs:
       - name: Apply Daily Wisdom module
         run: python3 v08_patch/apply_daily_wisdom.py
 
+      - name: Add Fatiha portrait to the home welcome banner
+        run: python3 docs/ui/apply_fatiha_home_portrait.py
+
       - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
