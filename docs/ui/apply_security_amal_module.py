@@ -5,13 +5,15 @@ home = root / 'lib/screens/home_screen.dart'
 dua = root / 'lib/screens/dua_amal_screen.dart'
 
 h = home.read_text(encoding='utf-8')
-old_tile = "_QuickTile(icon: Icons.headphones_rounded, title: 'অডিও', subtitle: 'কুরআন তিলাওয়াত', onTap: () => _go(context, const QuranReaderScreen())),"
-new_tile = "_QuickTile(icon: Icons.shield_moon_rounded, title: 'সুরক্ষা ও বিশেষ আমল', subtitle: 'দোয়া ও আমল', onTap: () => _go(context, const DuaAmalScreen(initialCategory: 'সুরক্ষা ও বিশেষ আমল'))),"
-if old_tile not in h:
-    if new_tile not in h:
-        raise SystemExit('Could not locate the home audio quick tile for a safe replacement')
+# Keep the existing Audio quick tile unchanged. The dedicated Security & Special Amal
+# card is positioned directly below Daily Wisdom by the approved home redesign.
+old_card = "_WideActionCard(icon: Icons.shield_moon_rounded, title: 'সুরক্ষা ও বিশেষ আমল', subtitle: 'নির্বাচিত দোয়া ও নামাজের নির্দেশনা', onTap: () => _open(context, 'সুরক্ষা ও বিশেষ আমল', 'নির্বাচিত দোয়া ও নামাজের নির্দেশনা')),"
+new_card = "_WideActionCard(icon: Icons.shield_moon_rounded, title: 'সুরক্ষা ও বিশেষ আমল', subtitle: 'নির্বাচিত দোয়া ও নামাজের নির্দেশনা', onTap: () => _go(context, const DuaAmalScreen(initialCategory: 'সুরক্ষা ও বিশেষ আমল'))),"
+if old_card not in h:
+    if new_card not in h:
+        raise SystemExit('Could not locate the dedicated Security & Special Amal card below Daily Wisdom')
 else:
-    h = h.replace(old_tile, new_tile, 1)
+    h = h.replace(old_card, new_card, 1)
 home.write_text(h, encoding='utf-8')
 
 s = dua.read_text(encoding='utf-8')
