@@ -15,7 +15,7 @@ assets.mkdir(parents=True, exist_ok=True)
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
-pattern = r'class _WelcomeCard extends StatelessWidget \\{.*?\\n\\}\\nclass _QuickTile'
+pattern = r'class _WelcomeCard extends StatelessWidget \{.*?\n\}\nclass _QuickTile'
 replacement = r"""class _WelcomeCard extends StatelessWidget {
   const _WelcomeCard();
 
@@ -53,9 +53,11 @@ pubspec = root / 'pubspec.yaml'
 manifest = pubspec.read_text(encoding='utf-8')
 asset_line = '    - assets/fatiha_home_portrait.webp'
 if asset_line not in manifest:
-    if '  assets:\\n' in manifest:
-        manifest = manifest.replace('  assets:\\n', '  assets:\\n' + asset_line + '\\n', 1)
+    if '  assets:\n' in manifest:
+        manifest = manifest.replace('  assets:\n', '  assets:\n' + asset_line + '\n', 1)
+    elif 'flutter:\n' in manifest:
+        manifest = manifest.replace('flutter:\n', 'flutter:\n  assets:\n' + asset_line + '\n', 1)
     else:
-        raise SystemExit('Flutter assets section is missing; refusing to rewrite pubspec.')
+        raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Applied compact full-artwork welcome card; original greeting copy is rendered in the artwork.')
+print('Applied compact full-artwork welcome card; previous greeting copy is included in the artwork.')
