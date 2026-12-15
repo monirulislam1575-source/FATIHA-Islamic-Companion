@@ -65,20 +65,19 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     ),
     child: Stack(fit: StackFit.expand, children: [
       Image.asset('assets/fatiha_home_portrait.webp', fit: BoxFit.cover),
-      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00043D2D), Color(0xCC043D2D), Color(0xF2043D2D)]))),
-      Align(alignment: Alignment.bottomCenter, child: SizedBox(width: double.infinity, child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-        child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
-              const Icon(Icons.auto_awesome, color: FatihaColors.paleGold, size: 20),
-              const SizedBox(height: 5),
-              const Text('السَّلَامُ عَلَيْكُمْ', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 15, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 7),
-              const Text('আসসালামু আলাইকুম', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, height: 1.2)),
-              const SizedBox(height: 5),
-              const Text('আপনার ইবাদতের সঙ্গী', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              const Text('FATIHA', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontFamily: 'serif', fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.0)),
-              const Text('Islamic Companion', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, stops: [0.0, 0.34, 0.68, 1.0], colors: [Color(0x1A043D2D), Color(0xB8043D2D), Color(0xF2043D2D), Color(0xF2043D2D)]))),
+      const Positioned(right: 10, top: 5, child: Icon(Icons.auto_awesome, color: FatihaColors.paleGold, size: 14)),
+      const Positioned(right: 8, bottom: 3, child: Icon(Icons.mosque_rounded, color: Color(0x66F6D77A), size: 34)),
+      Align(alignment: Alignment.center, child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 5, 42, 5),
+        child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Text('السَّلَامُ عَلَيْكُمْ', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              const Text('আসসালামু আলাইকুম', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, height: 1.05)),
+              const SizedBox(height: 2),
+              const Text('আপনার ইবাদতের সঙ্গী', textAlign: TextAlign.center, style: TextStyle(color: FatihaColors.paleGold, fontSize: 10, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              const Text('FATIHA  •  Islamic Companion', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .25)),
         ]),
       )),
     ]),
