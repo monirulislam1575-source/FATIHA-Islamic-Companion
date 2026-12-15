@@ -31,7 +31,7 @@ x = np.linspace(0.0, 1.0, W, dtype=np.float32)
 fade = np.clip((x - 0.28) / 0.48, 0.0, 1.0)
 fade = (fade * fade * (3.0 - 2.0 * fade) * 0.96)[None, :, None]
 bg_arr = np.asarray(bg, dtype=np.float32)
-green_arr = np.asarray(emerald, dtype=np.float32)[None, None, :]
+green_arr = np.array([4.0, 67.0, 49.0], dtype=np.float32)[None, None, :]
 blended = (bg_arr * (1.0 - fade) + green_arr * fade).clip(0, 255).astype('uint8')
 banner = Image.fromarray(blended, 'RGB')
 
