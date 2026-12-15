@@ -218,7 +218,7 @@ jobs:
         run: python3 v08_patch/apply_daily_wisdom.py
 
       - name: Install image processing dependency
-        run: python3 -m pip install Pillow
+        run: python3 -m pip install Pillow numpy
 
       - name: Add Fatiha portrait to the home welcome banner
         run: python3 docs/ui/apply_fatiha_home_portrait.py
