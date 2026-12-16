@@ -3,13 +3,13 @@ import base64
 import re
 
 root = Path('source/fatiha_android')
-encoded_art = Path('docs/ui/assets/fatiha_welcome_card_compact.webp.b64')
+encoded_art = Path('docs/ui/assets/fatiha_welcome_card_hd.png.b64')
 if not encoded_art.is_file():
     raise SystemExit('Approved compact welcome-card artwork is missing.')
 
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
-(assets / 'fatiha_home_portrait.webp').write_bytes(
+(assets / 'fatiha_home_portrait.png').write_bytes(
     base64.b64decode(encoded_art.read_text(encoding='ascii').strip())
 )
 
@@ -21,7 +21,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 96,
+    height: 120,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
@@ -59,4 +59,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Applied compact full-artwork welcome card; the exact supplied artwork is fitted to the original card bounds without cropping.')
+print('Applied 1536x768 high-resolution PNG welcome artwork in FATIHA emerald/gold palette; card height increased slightly to 120px, full image retained without cropping.')
