@@ -14,8 +14,7 @@ decoded = base64.b64decode(encoded_art.read_text(encoding='ascii').strip())
 source_image = assets / 'fatiha_home_portrait_source.webp'
 source_image.write_bytes(decoded)
 with Image.open(source_image) as im:
-    im = im.convert('RGB').resize((1536, 768), Image.Resampling.LANCZOS)
-    im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=115, threshold=3))
+    im = im.convert('RGB')
     im.save(assets / 'fatiha_home_portrait.png', format='PNG', optimize=True)
 source_image.unlink()
 
@@ -26,24 +25,26 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
   const _WelcomeCard();
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 120,
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x44043D2D),
-          blurRadius: 12,
-          offset: Offset(0, 5),
-        ),
-      ],
-    ),
-    child: SizedBox.expand(
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 2,
+    child: Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x44043D2D),
+            blurRadius: 12,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
       child: Image.asset(
-        'assets/fatiha_home_portrait.webp',
-        fit: BoxFit.fill,
+        'assets/fatiha_home_portrait.png',
+        fit: BoxFit.contain,
         alignment: Alignment.center,
+        width: double.infinity,
       ),
     ),
   );
