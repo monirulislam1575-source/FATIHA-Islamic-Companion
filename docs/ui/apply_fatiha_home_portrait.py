@@ -1,22 +1,19 @@
 from pathlib import Path
-import base64
 import re
-from PIL import Image, ImageFilter
+import shutil
+from PIL import Image
 
 root = Path('source/fatiha_android')
-encoded_art = Path('docs/ui/assets/fatiha_welcome_card_compact.webp.b64')
-if not encoded_art.is_file():
-    raise SystemExit('Approved compact welcome-card artwork is missing.')
+approved_art = Path('docs/ui/assets/fatiha_welcome_card.png')
+if not approved_art.is_file():
+    raise SystemExit('The user's latest approved PNG is missing; refusing to use the previous artwork.')
 
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
-decoded = base64.b64decode(encoded_art.read_text(encoding='ascii').strip())
-source_image = assets / 'fatiha_home_portrait_source.webp'
-source_image.write_bytes(decoded)
-with Image.open(source_image) as im:
-    im = im.convert('RGB')
-    im.save(assets / 'fatiha_home_portrait.png', format='PNG', optimize=True)
-source_image.unlink()
+with Image.open(approved_art) as im:
+    if im.format != 'PNG' or im.size != (1536, 768):
+        raise SystemExit(f'Expected the approved 1536x768 PNG, got {im.format} {im.size}.')
+shutil.copyfile(approved_art, assets / 'fatiha_home_portrait.png')
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
@@ -66,4 +63,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Converted the supplied welcome artwork to PNG, enlarged and lightly sharpened for display; card height increased to 120px, preserving the full image and FATIHA emerald/gold palette.')
+print('Installed the exact approved 1536x768 PNG without editing or cropping; card preserves the full image aspect ratio.')
