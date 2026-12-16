@@ -1,17 +1,23 @@
 from pathlib import Path
 import base64
 import re
+from PIL import Image, ImageFilter
 
 root = Path('source/fatiha_android')
-encoded_art = Path('docs/ui/assets/fatiha_welcome_card_hd.png.b64')
+encoded_art = Path('docs/ui/assets/fatiha_welcome_card_compact.webp.b64')
 if not encoded_art.is_file():
     raise SystemExit('Approved compact welcome-card artwork is missing.')
 
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
-(assets / 'fatiha_home_portrait.png').write_bytes(
-    base64.b64decode(encoded_art.read_text(encoding='ascii').strip())
-)
+decoded = base64.b64decode(encoded_art.read_text(encoding='ascii').strip())
+source_image = assets / 'fatiha_home_portrait_source.webp'
+source_image.write_bytes(decoded)
+with Image.open(source_image) as im:
+    im = im.convert('RGB').resize((1536, 768), Image.Resampling.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=115, threshold=3))
+    im.save(assets / 'fatiha_home_portrait.png', format='PNG', optimize=True)
+source_image.unlink()
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
@@ -50,7 +56,7 @@ home.write_text(updated, encoding='utf-8')
 
 pubspec = root / 'pubspec.yaml'
 manifest = pubspec.read_text(encoding='utf-8')
-asset_line = '    - assets/fatiha_home_portrait.webp'
+asset_line = '    - assets/fatiha_home_portrait.png'
 if asset_line not in manifest:
     if '  assets:\n' in manifest:
         manifest = manifest.replace('  assets:\n', '  assets:\n' + asset_line + '\n', 1)
@@ -59,4 +65,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Applied 1536x768 high-resolution PNG welcome artwork in FATIHA emerald/gold palette; card height increased slightly to 120px, full image retained without cropping.')
+print('Converted the supplied welcome artwork to PNG, enlarged and lightly sharpened for display; card height increased to 120px, preserving the full image and FATIHA emerald/gold palette.')
