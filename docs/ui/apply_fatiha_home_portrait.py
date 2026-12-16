@@ -25,7 +25,6 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFFD7B34A), width: 1.1),
       boxShadow: const [
         BoxShadow(
           color: Color(0x44043D2D),
@@ -37,7 +36,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     child: SizedBox.expand(
       child: Image.asset(
         'assets/fatiha_home_portrait.webp',
-        fit: BoxFit.cover,
+        fit: BoxFit.fill,
         alignment: Alignment.center,
       ),
     ),
@@ -60,4 +59,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Applied compact full-artwork welcome card; previous greeting copy is included in the artwork.')
+print('Applied compact full-artwork welcome card; the exact supplied artwork is fitted to the original card bounds without cropping.')
