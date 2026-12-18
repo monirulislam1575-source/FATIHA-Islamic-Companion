@@ -6,7 +6,7 @@ from PIL import Image
 root = Path('source/fatiha_android')
 approved_art = Path('docs/ui/assets/fatiha_welcome_card.png')
 if not approved_art.is_file():
-    raise SystemExit('The user's latest approved PNG is missing; refusing to use the previous artwork.')
+    raise SystemExit("The user's latest approved PNG is missing; refusing to use the previous artwork.")
 
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
@@ -17,8 +17,8 @@ shutil.copyfile(approved_art, assets / 'fatiha_home_portrait.png')
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
-pattern = r'class _WelcomeCard extends StatelessWidget \{.*?\n\}\nclass _QuickTile'
-replacement = r"""class _WelcomeCard extends StatelessWidget {
+pattern = r'class _WelcomeCard extends StatelessWidget \\{.*?\\n\\}\\nclass _QuickTile'
+replacement = r\"""class _WelcomeCard extends StatelessWidget {
   const _WelcomeCard();
 
   @override
@@ -46,7 +46,7 @@ replacement = r"""class _WelcomeCard extends StatelessWidget {
     ),
   );
 }
-class _QuickTile"""
+class _QuickTile\""" 
 updated, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit('Could not safely find and replace the existing welcome card.')
@@ -56,10 +56,10 @@ pubspec = root / 'pubspec.yaml'
 manifest = pubspec.read_text(encoding='utf-8')
 asset_line = '    - assets/fatiha_home_portrait.png'
 if asset_line not in manifest:
-    if '  assets:\n' in manifest:
-        manifest = manifest.replace('  assets:\n', '  assets:\n' + asset_line + '\n', 1)
-    elif 'flutter:\n' in manifest:
-        manifest = manifest.replace('flutter:\n', 'flutter:\n  assets:\n' + asset_line + '\n', 1)
+    if '  assets:\\n' in manifest:
+        manifest = manifest.replace('  assets:\\n', '  assets:\\n' + asset_line + '\\n', 1)
+    elif 'flutter:\\n' in manifest:
+        manifest = manifest.replace('flutter:\\n', 'flutter:\\n  assets:\\n' + asset_line + '\\n', 1)
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
