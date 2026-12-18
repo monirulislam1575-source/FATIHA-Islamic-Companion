@@ -17,7 +17,8 @@ shutil.copyfile(approved_art, assets / 'fatiha_home_portrait.png')
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
-pattern = r'class _WelcomeCard extends StatelessWidget \\{.*?\\n\\}\\nclass _QuickTile'
+nl = chr(10)
+pattern = 'class _WelcomeCard extends StatelessWidget {' + '.*?' + nl + '}' + nl + 'class _QuickTile'
 replacement = """class _WelcomeCard extends StatelessWidget {
   const _WelcomeCard();
 
@@ -56,10 +57,10 @@ pubspec = root / 'pubspec.yaml'
 manifest = pubspec.read_text(encoding='utf-8')
 asset_line = '    - assets/fatiha_home_portrait.png'
 if asset_line not in manifest:
-    if '  assets:\\n' in manifest:
-        manifest = manifest.replace('  assets:\\n', '  assets:\\n' + asset_line + '\\n', 1)
-    elif 'flutter:\\n' in manifest:
-        manifest = manifest.replace('flutter:\\n', 'flutter:\\n  assets:\\n' + asset_line + '\\n', 1)
+    if '  assets:' + nl in manifest:
+        manifest = manifest.replace('  assets:' + nl, '  assets:' + nl + asset_line + nl, 1)
+    elif 'flutter:' + nl in manifest:
+        manifest = manifest.replace('flutter:' + nl, 'flutter:' + nl + '  assets:' + nl + asset_line + nl, 1)
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
