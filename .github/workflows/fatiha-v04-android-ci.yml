@@ -137,7 +137,7 @@ jobs:
           if marker not in s:
               raise SystemExit('pluginManagement repositories block not found')
           if mirror.strip() not in s:
-              s = s.replace(marker, marker + '\\n' + mirror, 1)
+              s = s.replace(marker, marker + '\n' + mirror, 1)
           p.write_text(s)
           print('Configured Google-hosted Maven Central mirror for Gradle plugin dependencies.')
           PY
