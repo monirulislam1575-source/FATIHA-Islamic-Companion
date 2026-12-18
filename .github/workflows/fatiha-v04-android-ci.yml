@@ -224,7 +224,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p docs/ui/assets
-          curl --fail --location --silent --show-error --retry 2 'https://ucffc7ea05901229c252ad42d08d.dl.dropboxusercontent.com/cd/0/get/DOCgK3f25CsmIsfgvIcKOD96va4j9-G941DL5nKQBC_M2EhzniZOzIlBJRRSAFZDQJeBqyIFjcDWOadCMrJEM0OZY5tsnQlU-FbgsrAOW4KT9sEavhRjwxuMFelElk37nrSSu-K-YAqZhISPA5OncxMPVn9LGLfWcx1R58eL2c5Hug/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
+          curl --fail --location --silent --show-error --retry 2 'https://ucc32a742a606a9d439f28c39e02.dl.dropboxusercontent.com/cd/0/get/DOCZvrqnWfEX6CcgWBMTVJ0LY0PZLFNLJMUZqBy5tue_rX-G5xq3Zet1sd5yE-xqOtqOGCoTRV9sZZ2A8Gq3elP0xeDTqD64mIxbeV3wPM9oIrKEA9F82tG167H1a565K0Kogewj1iqkhbzOg6NFPpSr4Y-VmSZ0JbkAIzMNLHm6vw/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
           file docs/ui/assets/fatiha_welcome_card.png
           test -s docs/ui/assets/fatiha_welcome_card.png
           python3 - <<'PY'
