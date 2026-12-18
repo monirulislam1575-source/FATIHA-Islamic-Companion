@@ -127,6 +127,20 @@ jobs:
         run: |
           rm -rf android
           flutter create --platforms=android --org com.fatiha --project-name fatiha_islamic_companion .
+          # Prefer Google's Maven Central mirror to avoid repeated 429 responses from repo.maven.apache.org.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/settings.gradle.kts')
+          s = p.read_text()
+          marker = '    repositories {'
+          mirror = '        maven(url = "https://maven-central.storage-download.googleapis.com/maven2")\n'
+          if marker not in s:
+              raise SystemExit('pluginManagement repositories block not found')
+          if mirror.strip() not in s:
+              s = s.replace(marker, marker + '\\n' + mirror, 1)
+          p.write_text(s)
+          print('Configured Google-hosted Maven Central mirror for Gradle plugin dependencies.')
+          PY
           sed -i 's#gradle-[0-9.]*-all.zip#gradle-9.5.0-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
           echo 'Using Gradle wrapper:'
           cat android/gradle/wrapper/gradle-wrapper.properties
@@ -224,7 +238,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p docs/ui/assets
-          curl --fail --location --silent --show-error --retry 2 'https://ucc32a742a606a9d439f28c39e02.dl.dropboxusercontent.com/cd/0/get/DOCZvrqnWfEX6CcgWBMTVJ0LY0PZLFNLJMUZqBy5tue_rX-G5xq3Zet1sd5yE-xqOtqOGCoTRV9sZZ2A8Gq3elP0xeDTqD64mIxbeV3wPM9oIrKEA9F82tG167H1a565K0Kogewj1iqkhbzOg6NFPpSr4Y-VmSZ0JbkAIzMNLHm6vw/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
+          curl --fail --location --silent --show-error --retry 2 'https://ucf4590479689d44412ab556af6f.dl.dropboxusercontent.com/cd/0/get/DOB0-w5vyGU3U13eyNehjdogT_bmWUTWs_qmN09uvK52RiOeac-9L1CFVop_24cYPIF9xpptupk2SdadO2diivMJySWS4ZHT24iWlyAZUVHOaXE7UrG0MHURBW4fns-pFE5nv-HQgQqzT6flRJZnbT_NFNgAGnACleMv5sKw3FLaCA/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
           file docs/ui/assets/fatiha_welcome_card.png
           test -s docs/ui/assets/fatiha_welcome_card.png
           python3 - <<'PY'
