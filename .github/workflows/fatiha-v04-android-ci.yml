@@ -220,6 +220,22 @@ jobs:
       - name: Install image processing dependency
         run: python3 -m pip install Pillow numpy opencv-python-headless
 
+      - name: Fetch approved FATIHA welcome image
+        shell: bash
+        run: |
+          mkdir -p docs/ui/assets
+          curl --fail --location --silent --show-error --retry 2 'https://ucffc7ea05901229c252ad42d08d.dl.dropboxusercontent.com/cd/0/get/DOCgK3f25CsmIsfgvIcKOD96va4j9-G941DL5nKQBC_M2EhzniZOzIlBJRRSAFZDQJeBqyIFjcDWOadCMrJEM0OZY5tsnQlU-FbgsrAOW4KT9sEavhRjwxuMFelElk37nrSSu-K-YAqZhISPA5OncxMPVn9LGLfWcx1R58eL2c5Hug/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
+          file docs/ui/assets/fatiha_welcome_card.png
+          test -s docs/ui/assets/fatiha_welcome_card.png
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('docs/ui/assets/fatiha_welcome_card.png')
+          im.verify()
+          im = Image.open('docs/ui/assets/fatiha_welcome_card.png')
+          assert im.size == (1536, 768), im.size
+          print('Verified approved image:', im.size)
+          PY
+
       - name: Add Fatiha portrait to the home welcome banner
         run: python3 docs/ui/apply_fatiha_home_portrait.py
 
