@@ -81,6 +81,101 @@ jobs:
           echo "Flutter project: $PROJECT_DIR"
           find "$PROJECT_DIR" -maxdepth 3 -type f | sort | head -120
 
+      - name: Defer non-visible navigation screens until selected
+        working-directory: ${{ env.PROJECT_DIR }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('lib/screens/app_shell.dart')
+          source = p.read_text(encoding='utf-8')
+          expected = 'class _AppShellState extends State<AppShell> {'
+          if expected not in source or 'IndexedStack(index: _selectedIndex, children: pages)' not in source:
+              raise SystemExit('Unexpected AppShell structure; refusing unsafe startup patch.')
+          updated = """import 'package:flutter/material.dart';
+          import '../theme/app_theme.dart';
+          import 'home_screen.dart';
+          import 'simple_section_screen.dart';
+          import 'dua_amal_screen.dart';
+          import 'prayer_times_screen.dart';
+          import 'quran_reader_screen.dart';
+
+          class AppShell extends StatefulWidget {
+            const AppShell({super.key});
+
+            @override
+            State<AppShell> createState() => _AppShellState();
+          }
+
+          class _AppShellState extends State<AppShell> {
+            int _selectedIndex = 0;
+            late final List<Widget?> _pages = <Widget?>[
+              const HomeScreen(),
+              null,
+              null,
+              null,
+              null,
+            ];
+
+            static const _titles = ['হোম', 'পাঠ', 'পছন্দ', 'সূচি', 'আরও'];
+
+            Widget _createPage(int index) {
+              switch (index) {
+                case 0:
+                  return const HomeScreen();
+                case 1:
+                  return const QuranReaderScreen();
+                case 2:
+                  return const DuaAmalScreen(favoritesOnly: true);
+                case 3:
+                  return const PrayerTimesScreen();
+                default:
+                  return const SimpleSectionScreen(
+                    title: 'আরও',
+                    subtitle: 'সেটিংস, ভাষা, অডিও ও অ্যাপ পরিচিতি',
+                  );
+              }
+            }
+
+            void _selectPage(int index) {
+              if (_pages[index] == null) {
+                _pages[index] = _createPage(index);
+              }
+              setState(() => _selectedIndex = index);
+            }
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                body: IndexedStack(
+                  index: _selectedIndex,
+                  children: List<Widget>.generate(
+                    _pages.length,
+                    (index) => _pages[index] ?? const SizedBox.shrink(),
+                    growable: false,
+                  ),
+                ),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: _selectPage,
+                  destinations: const [
+                    NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
+                    NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'পাঠ'),
+                    NavigationDestination(icon: Icon(Icons.star_border), selectedIcon: Icon(Icons.star), label: 'পছন্দ'),
+                    NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'সূচি'),
+                    NavigationDestination(icon: Icon(Icons.grid_view_rounded), selectedIcon: Icon(Icons.grid_view), label: 'আরও'),
+                  ],
+                ),
+              );
+            }
+          }
+          """
+          # Remove indentation introduced by the YAML block around the embedded source.
+          updated = '\n'.join(line[10:] if line.startswith('          ') else line for line in updated.splitlines()) + '\n'
+          p.write_text(updated, encoding='utf-8')
+          print('Only the Home tab now initializes at launch; other tabs initialize on first selection and retain state.')
+          PY
+
       - name: Prevent repeated content reloads on every rebuild
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
