@@ -1,4 +1,4 @@
-name: FATIHA v0.4 Android CI # Apply exact approved emerald-gold four-column home reference redesign
+name: FATIHA v0.4 Android CI # Retry with refreshed approved welcome image URL
 
 "on":
   workflow_dispatch:
