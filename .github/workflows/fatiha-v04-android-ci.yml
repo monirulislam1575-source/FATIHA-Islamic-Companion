@@ -333,7 +333,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p docs/ui/assets
-          curl --fail --location --silent --show-error --retry 2 'https://uc338456415a6ac71813ec8698fd.dl.dropboxusercontent.com/cd/0/get/DOB4v2HybbB9ZiMNMJhXCqvpC-hDbdxC0oAIeLQDHIqdRk6rqYvCrdc_nzmztvtmkrKLWhjULlqO3lOaskflgQzUeXGDHw6OuV9U4eQLyZw_xsyl5DNrGR8Y3TEII4BAuhE6pBH6fJ-vlWakgkLtd9KDVBoqfVfQcmNSNGhM3TRUJQ/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
+          curl --fail --location --silent --show-error --retry 2 'https://uce949b1e415a8c3694fb76a461e.dl.dropboxusercontent.com/cd/0/get/DOKAYME5dGoVwQ3-VLvIYBW2sbEpy3Bfv4igcng7Ft8EildF7DZe2wdsKltOrfFETefBy4fJnp291qiUimV9Q-uWdMS802rKF04RYsSdcEiwN1HqHxFz9J8s53MzLPFOmtf3LlhOHXyQcHO9fc5JzfUtbNk7skkVdcI5pQWhOd9TaA/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
           file docs/ui/assets/fatiha_welcome_card.png
           test -s docs/ui/assets/fatiha_welcome_card.png
           python3 - <<'PY'
