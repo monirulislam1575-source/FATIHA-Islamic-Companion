@@ -32,9 +32,9 @@ Publication was reported on 15–16 December 2026. The expected first fasting da
 ## Implementation status
 - Ramadan home, 64-district selector, guide, calendar screen and reminder settings are present.
 - Independent Sehri (5 minutes before published end) and Iftar reminder scheduler is present.
-- A fail-closed JSON loader is being added. It returns data only when the dataset and district are marked verified/reviewed and exactly 30 sequential daily rows validate.
-- The first data import must not expose any district until its complete 30-day set has been reviewed.
-- Current asset `assets/data/ramadan/1448.json` intentionally contains no district rows yet. Therefore the app will continue to show no timetable and no alarm controls until the import is completed.
+- A build-time importer now creates `assets/data/ramadan/1448.json`; the fail-closed repository returns a district only when all 30 sequential rows are marked reviewed and validate.
+- Dhaka district is the first imported set: 30 daily rows, each carrying separate Sehri-end, Fajr-adhan and Iftar values transcribed from page 6 of the official Dhaka division PDF. The remaining 63 districts are not yet imported and must remain unavailable in the app.
+- The importer and documentation are committed to the Ramadan feature branch. This is source-code work only: no new APK or CI run has yet verified this change.
 
 ## Validation checklist
 - Exactly 64 districts, each mapped to its official PDF and page.
