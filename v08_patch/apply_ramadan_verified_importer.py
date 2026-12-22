@@ -70,7 +70,7 @@ dataset["districts"] = [{
     "reviewed": True,
     "days": dhaka_days,
 }]
-(assets / "1448.json").write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+(assets / "1448.json").write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
 
 model = feature / "data/models/ramadan_day.dart"
 s = model.read_text(encoding="utf-8")
