@@ -90,10 +90,10 @@ class _RamadanHomeScreenState extends State<RamadanHomeScreen> {
               children: [
                 const Icon(Icons.event_note_outlined, color: FatihaColors.forest, size: 34),
                 SizedBox(height: 9),
-                Text('সরকারি সময়সূচির অপেক্ষায়', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: FatihaColors.ink)),
+                Text('সরকারি সময়সূচি যাচাই চলছে', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: FatihaColors.ink)),
                 SizedBox(height: 7),
                 Text(
-                  '$_district জেলার জন্য বাংলাদেশ ইসলামিক ফাউন্ডেশনের যাচাইকৃত রমজান সময়সূচি যুক্ত হলে এখানে ৩০ দিনের ক্যালেন্ডার দেখা যাবে।',
+                  '$_district জেলার জন্য বাংলাদেশ ইসলামিক ফাউন্ডেশনের ইসলামিক ফাউন্ডেশনের ২০২৭ সালের PDF পাওয়া গেছে। আপনার জেলার ৩০ দিনের তথ্য যাচাই ও অ্যাপে যুক্ত করার কাজ চলছে।',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: FatihaColors.muted, height: 1.5),
                 ),
