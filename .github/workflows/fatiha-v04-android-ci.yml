@@ -304,7 +304,9 @@ jobs:
 
       - name: Apply Ramadan calendar and verified timetable boundary
         run: python3 v08_patch/apply_ramadan_calendar.py
-\n      - name: Install verified Ramadan timetable importer\n        run: python3 v08_patch/apply_ramadan_verified_importer.py\n
+      - name: Install verified Ramadan timetable importer
+        run: python3 v08_patch/apply_ramadan_verified_importer.py
+
       - name: Apply Ramadan reminder scheduler and settings
         run: python3 v08_patch/apply_ramadan_reminders.py
 
