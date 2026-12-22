@@ -133,7 +133,7 @@ class _RamadanCalendarScreenState extends State<RamadanCalendarScreen> {
               final day = timetable.days[index];
               return ListTile(
                 title: Text('রমজান ${day.day}'),
-                subtitle: Text('${day.date.day}/${day.date.month}/${day.date.year}'),
+                subtitle: Text('${day.date.day}/${day.date.month}/${day.date.year}  •  ফজর ${day.fajrAdhan ?? '--:--}'),
                 trailing: Text('সেহরি ${day.sehriEnd}  •  ইফতার ${day.iftar}'),
               );
             },
