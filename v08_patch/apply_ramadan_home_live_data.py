@@ -54,9 +54,12 @@ s = s.replace("_timeCard('সেহরির শেষ সময়', '--:--', Icon
               "_timeCard('সেহরির শেষ সময়', _todayRow()?.sehriEnd ?? '--:--', Icons.nightlight_round)", 1)
 s = s.replace("_timeCard('ইফতারের সময়', '--:--', Icons.wb_sunny_outlined)",
               "_timeCard('ইফতারের সময়', _todayRow()?.iftar ?? '--:--', Icons.wb_sunny_outlined)", 1)
-old = "'ঢাকা জেলার ৩০ দিনের সময়সূচি মূল PDF-এর সঙ্গে মিলিয়ে যাচাই করা হয়েছে। অন্য ৬৩ জেলার তথ্য যাচাই চলছে.'"
-new = "_loadingTimetable ? 'যাচাইকৃত সময়সূচি লোড হচ্ছে...' : (_timetable != null ? '\${_district} জেলার যাচাইকৃত ৩০ দিনের সময়সূচি যুক্ত আছে।' : '\${_district} জেলার সময়সূচি এখনো যাচাই করে যুক্ত করা হয়নি.')"
-s = s.replace(old, new, 1)
+import re
+status_expr = "_loadingTimetable ? 'যাচাইকৃত সময়সূচি লোড হচ্ছে...' : (_timetable != null ? '\${_district} জেলার যাচাইকৃত ৩০ দিনের সময়সূচি যুক্ত আছে।' : '\${_district} জেলার সময়সূচি এখনো যাচাই করে যুক্ত করা হয়নি.')"
+s, replaced = re.subn(r"'[^'\\n]*জেলার জন্য[^'\\n]*',", status_expr + ",", s, count=1)
+if not replaced:
+    old_status = "'ঢাকা জেলার ৩০ দিনের সময়সূচি মূল PDF-এর সঙ্গে মিলিয়ে যাচাই করা হয়েছে। অন্য ৬৩ জেলার তথ্য যাচাই চলছে.'"
+    s = s.replace(old_status, status_expr, 1)
 if "_todayRow()?.sehriEnd" not in s or "_selectDistrict(value)" not in s:
     raise SystemExit("Live timetable patch verification failed")
 p.write_text(s, encoding="utf-8")
