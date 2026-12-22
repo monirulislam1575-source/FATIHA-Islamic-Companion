@@ -331,26 +331,22 @@ jobs:
         run: python3 v08_patch/apply_daily_wisdom.py
 
       - name: Install image processing dependency
-        run: python3 -m pip install Pillow numpy opencv-python-headless
+        run: python3 -m pip install Pillow
 
-      - name: Fetch approved FATIHA welcome image
+      - name: Restore committed approved FATIHA welcome artwork
         shell: bash
         run: |
           mkdir -p docs/ui/assets
-          curl --fail --location --silent --show-error --retry 2 'https://uce949b1e415a8c3694fb76a461e.dl.dropboxusercontent.com/cd/0/get/DOKAYME5dGoVwQ3-VLvIYBW2sbEpy3Bfv4igcng7Ft8EildF7DZe2wdsKltOrfFETefBy4fJnp291qiUimV9Q-uWdMS802rKF04RYsSdcEiwN1HqHxFz9J8s53MzLPFOmtf3LlhOHXyQcHO9fc5JzfUtbNk7skkVdcI5pQWhOd9TaA/file?c_luid=90eb3847' --output docs/ui/assets/fatiha_welcome_card.png
-          file docs/ui/assets/fatiha_welcome_card.png
-          test -s docs/ui/assets/fatiha_welcome_card.png
+          test -s docs/ui/assets/fatiha_home_portrait.webp
           python3 - <<'PY'
           from PIL import Image
-          im = Image.open('docs/ui/assets/fatiha_welcome_card.png')
-          im.verify()
-          im = Image.open('docs/ui/assets/fatiha_welcome_card.png')
-          assert im.size == (1536, 768), im.size
-          print('Verified approved image:', im.size)
+          image = Image.open('docs/ui/assets/fatiha_home_portrait.webp')
+          image.verify()
+          image = Image.open('docs/ui/assets/fatiha_home_portrait.webp')
+          if image.format != 'WEBP' or image.width / image.height != 2:
+              raise SystemExit(f'Unexpected approved artwork: {image.format} {image.size}')
+          print('Verified committed FATIHA artwork:', image.size)
           PY
-
-      - name: Add Fatiha portrait to the home welcome banner
-        run: python3 docs/ui/apply_fatiha_home_portrait.py
 
       - name: Configure Flutter test SDK and remove generated placeholder
         working-directory: ${{ env.PROJECT_DIR }}
