@@ -4,16 +4,16 @@ import shutil
 from PIL import Image
 
 root = Path('source/fatiha_android')
-approved_art = Path('docs/ui/assets/fatiha_welcome_card.png')
+approved_art = Path('docs/ui/assets/fatiha_home_portrait.webp')
 if not approved_art.is_file():
-    raise SystemExit("The user's latest approved PNG is missing; refusing to use the previous artwork.")
+    raise SystemExit("The committed approved FATIHA artwork is missing; refusing to substitute unrelated artwork.")
 
 assets = root / 'assets'
 assets.mkdir(parents=True, exist_ok=True)
 with Image.open(approved_art) as im:
-    if im.format != 'PNG' or im.size != (1536, 768):
-        raise SystemExit(f'Expected the approved 1536x768 PNG, got {im.format} {im.size}.')
-shutil.copyfile(approved_art, assets / 'fatiha_home_portrait.png')
+    if im.format != 'WEBP' or im.width / im.height != 2:
+        raise SystemExit(f'Expected the committed 2:1 approved WebP, got {im.format} {im.size}.')
+shutil.copyfile(approved_art, assets / 'fatiha_home_portrait.webp')
 
 home = root / 'lib/screens/home_screen.dart'
 source = home.read_text(encoding='utf-8')
@@ -39,7 +39,7 @@ replacement = """class _WelcomeCard extends StatelessWidget {
         ],
       ),
       child: Image.asset(
-        'assets/fatiha_home_portrait.png',
+        'assets/fatiha_home_portrait.webp',
         fit: BoxFit.contain,
         alignment: Alignment.center,
         width: double.infinity,
@@ -55,7 +55,7 @@ home.write_text(updated, encoding='utf-8')
 
 pubspec = root / 'pubspec.yaml'
 manifest = pubspec.read_text(encoding='utf-8')
-asset_line = '    - assets/fatiha_home_portrait.png'
+asset_line = '    - assets/fatiha_home_portrait.webp'
 if asset_line not in manifest:
     if '  assets:' + nl in manifest:
         manifest = manifest.replace('  assets:' + nl, '  assets:' + nl + asset_line + nl, 1)
@@ -64,4 +64,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Installed the exact approved 1536x768 PNG without editing or cropping; card preserves the full image aspect ratio.')
+print('Installed the committed approved artwork without editing or cropping; card preserves its full 2:1 aspect ratio.')
