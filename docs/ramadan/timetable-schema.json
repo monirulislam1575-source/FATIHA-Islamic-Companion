@@ -99,7 +99,8 @@
         "required": [
           "district_code",
           "district_name_bn",
-          "days"
+          "days",
+          "reviewed"
         ],
         "properties": {
           "district_code": {
@@ -158,12 +159,18 @@
                   "minimum": 1
                 },
                 "reviewed": {
-                  "type": "boolean",
-                  "default": false
+                  "type": "boolean"
+                },
+                "fajr_adhan": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
                 }
               },
               "additionalProperties": false
             }
+          },
+          "reviewed": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
