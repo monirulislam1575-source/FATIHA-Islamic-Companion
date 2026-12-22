@@ -90,7 +90,7 @@ class _RamadanHomeScreenState extends State<RamadanHomeScreen> {
               children: [
                 const Icon(Icons.event_note_outlined, color: FatihaColors.forest, size: 34),
                 SizedBox(height: 9),
-                Text('সরকারি সময়সূচি যাচাই চলছে', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: FatihaColors.ink)),
+                Text('জেলাভিত্তিক সময়সূচির অবস্থা', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: FatihaColors.ink)),
                 SizedBox(height: 7),
                 Text(
                   '$_district জেলার জন্য বাংলাদেশ ইসলামিক ফাউন্ডেশনের ইসলামিক ফাউন্ডেশনের ২০২৭ সালের PDF পাওয়া গেছে। আপনার জেলার ৩০ দিনের তথ্য যাচাই ও অ্যাপে যুক্ত করার কাজ চলছে।',
