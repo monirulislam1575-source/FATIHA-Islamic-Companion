@@ -306,6 +306,8 @@ jobs:
         run: python3 v08_patch/apply_ramadan_calendar.py
       - name: Install verified Ramadan timetable importer
         run: python3 v08_patch/apply_ramadan_verified_importer.py
+      - name: Connect Ramadan home to verified daily data and persist district
+        run: python3 v08_patch/apply_ramadan_home_live_data.py
 
       - name: Apply Ramadan reminder scheduler and settings
         run: python3 v08_patch/apply_ramadan_reminders.py
