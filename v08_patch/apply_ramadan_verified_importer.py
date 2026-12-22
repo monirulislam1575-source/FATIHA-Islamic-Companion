@@ -122,11 +122,14 @@ pubspec = root / "pubspec.yaml"
 p = pubspec.read_text(encoding="utf-8")
 asset_line = "    - assets/data/ramadan/1448.json"
 if asset_line not in p:
-    marker = "flutter:\\n"
-    if marker not in p:
-        marker = "flutter:\n"
-    if marker not in p:
-        raise SystemExit("Flutter assets section not found; cannot register Ramadan timetable.")
-    p = p.replace(marker, marker + "  assets:\n" + asset_line + "\n", 1)
+    newline = chr(10)
+    assets_marker = "  assets:" + newline
+    if assets_marker in p:
+        p = p.replace(assets_marker, assets_marker + asset_line + newline, 1)
+    else:
+        flutter_marker = "flutter:" + newline
+        if flutter_marker not in p:
+            raise SystemExit("Flutter section not found; cannot register Ramadan timetable.")
+        p = p.replace(flutter_marker, flutter_marker + "  assets:" + newline + asset_line + newline, 1)
 pubspec.write_text(p, encoding="utf-8")
 print("Installed fail-closed official timetable JSON loader; only 30-row, district-reviewed records can be returned.")
