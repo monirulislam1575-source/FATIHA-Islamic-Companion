@@ -1,79 +1,48 @@
-# FATIHA Ramadan Module — Foundation
+# FATIHA Ramadan Module — 1448 AH / 2027
 
-Status: structure/specification only. No official Ramadan timetable has been inserted and no app screen has been wired yet.
+Status: Ramadan UI, guide, calendar shell and independent reminder scheduler exist. The Bangladesh Islamic Foundation has published the 1448 AH / 2027 timetable. Eight division-wise PDF documents have been identified; district rows are being transcribed and independently checked before app publication.
+
+## Verified official source documents
+
+The PDFs are hosted in the Ministry of Religious Affairs / Islamic Foundation document storage and identify `www.islamicfoundation.gov.bd` in their headers.
+
+| Division | Official PDF |
+|---|---|
+| Dhaka | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/ef29291d-9e09-4deb-8e80-f1cffe2ac85c.pdf |
+| Chattogram | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/d06e5326-1be8-4aec-8f17-281eff44d328.pdf |
+| Khulna | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/a52785c1-2904-426a-ace9-970cb8ee7eb6.pdf |
+| Rajshahi | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/abc8e55f-675b-43b6-a7d6-0ecf5fdd668d.pdf |
+| Rangpur | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/dfc60e84-cbf5-4089-9f99-1771bfd89a63.pdf |
+| Barishal | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/075b7be0-9ba3-409a-a7e0-02789710077c.pdf |
+| Sylhet | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/a304ac5f-c7a9-4419-9375-5c6f9396eb66.pdf |
+| Mymensingh | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/b66223a5-57d9-467d-9141-3d11d873cb9d.pdf |
+
+Publication was reported on 15–16 December 2026. The expected first fasting day in the timetable is 9 February 2027, subject to the national moon-sighting announcement.
 
 ## Product rules
-- Primary timetable source: Bangladesh Islamic Foundation (Islamic Foundation Bangladesh) published Ramadan timetable / official district-wise notice.
+- Use only Bangladesh Islamic Foundation's official district-specific rows.
 - Never generate, extrapolate, or label calculated times as official Foundation times.
 - Store source document URL, publication date, retrieval date, issuing office, district coverage, and a checksum for each imported timetable.
-- A timetable row is publishable only after its source and district mapping have been reviewed.
-- If an official timetable is not yet available for a year/district, show “সরকারি সময়সূচি এখনো যুক্ত হয়নি”; do not silently fall back to AlAdhan.
-- Keep the existing prayer-time and prayer-alarm modules independent; Ramadan Sehri/Iftar reminders must use their own event IDs and must not overwrite the five daily prayer alarms.
-- All times are Bangladesh local time (Asia/Dhaka), stored as local wall-clock values with the Ramadan date and district. Do not treat them as UTC timestamps.
+- A district is publishable only after all 30 daily rows are manually checked against its original PDF page.
+- Keep Sehri end, Fajr adhan, and Iftar as three separate fields. The Foundation's note explains district-wide times are taken from different geographic edges; do not derive one from another.
+- If an official row is not yet imported and reviewed, show an unavailable/review-in-progress state.
+- Keep the existing prayer-time and prayer-alarm modules independent; Ramadan reminders use their own IDs.
+- All times are Bangladesh local time (Asia/Dhaka), stored as local wall-clock values with Ramadan date and district.
 
-## Planned app structure
-```
-lib/
-  features/
-    ramadan/
-      data/
-        models/
-          ramadan_day.dart
-          ramadan_timetable.dart
-          timetable_source.dart
-        repositories/
-          ramadan_timetable_repository.dart
-        importers/
-          foundation_timetable_importer.dart
-      domain/
-        services/
-          ramadan_reminder_scheduler.dart
-          district_time_resolver.dart
-      presentation/
-        screens/
-          ramadan_home_screen.dart
-          ramadan_calendar_screen.dart
-        widgets/
-          sehri_iftar_card.dart
-          ramadan_day_tile.dart
-          timetable_source_note.dart
-      database/
-        ramadan_database_migration.dart
-assets/
-  data/ramadan/
-    districts.json
-    timetable-template.csv
-docs/ramadan/
-  README.md
-  timetable-schema.json
-  timetable-template.csv
-  UI-FLOW.md
-```
+## Implementation status
+- Ramadan home, 64-district selector, guide, calendar screen and reminder settings are present.
+- Independent Sehri (5 minutes before published end) and Iftar reminder scheduler is present.
+- A fail-closed JSON loader is being added. It returns data only when the dataset and district are marked verified/reviewed and exactly 30 sequential daily rows validate.
+- The first data import must not expose any district until its complete 30-day set has been reviewed.
+- Current asset `assets/data/ramadan/1448.json` intentionally contains no district rows yet. Therefore the app will continue to show no timetable and no alarm controls until the import is completed.
 
-## First release scope
-1. District selection (all 64 Bangladesh districts; district list is metadata, not a substitute for an official time row).
-2. Ramadan month overview with day number, Gregorian date, Sehri end, Iftar time.
-3. Daily detail and source/verification note.
-4. Independent reminders: Sehri reminder 5 minutes before the published Sehri end; Iftar alert at the published Iftar time.
-5. Offline cache of the reviewed official timetable.
-6. Explicit empty/unavailable state until verified data is imported.
+## Validation checklist
+- Exactly 64 districts, each mapped to its official PDF and page.
+- Exactly 30 rows per district; correct dates from 9 February to 10 March 2027.
+- Sehri, Fajr and Iftar strings are valid 24-hour local times.
+- No missing, duplicate, out-of-order, or silently interpolated rows.
+- Cross-check every imported row against the PDF.
+- Test district switching, offline loading, reminder toggles, reboot rescheduling, and Android notification/exact-alarm permission behavior.
 
-## Import and validation
-- Import only from a Foundation-published PDF/notice or a verified official Foundation source.
-- Two-person/manual review is recommended for PDF transcription.
-- Validate exactly one row per Ramadan date and district; reject duplicate dates, missing times, invalid time strings, and date-order errors.
-- Keep source provenance attached to every imported timetable version.
-- Do not assume every district has a unique time: preserve the exact official grouping/offsets as published and map districts only after review.
-
-## Reminder behavior
-- Sehri reminder: published Sehri end minus 5 minutes.
-- Iftar alert: published Iftar time.
-- Handle Android notification/exact-alarm permissions transparently.
-- Reschedule after reboot, timezone change, district change, timetable update, or reminder-setting change.
-- If a reminder time has already passed, do not schedule it for the next day accidentally.
-- Use stable IDs scoped by year + district + Ramadan day + event type.
-
-## Not included yet
-- No official 2027 timetable data.
-- No fabricated sample prayer times.
-- No Flutter implementation, database migration, notification registration, or APK build in this foundation commit.
+## Official note about district-wide times
+The Foundation states that Sehri end uses the eastern edge's Subh Sadiq time, while Fajr adhan and Iftar use the western edge's times. Preserve all values exactly as printed in each district's PDF.
