@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import date, timedelta
 import json
 
 root = Path("source/fatiha_android")
@@ -26,12 +27,49 @@ dataset = {
     "source_url": "https://www.islamicfoundation.gov.bd/",
     "published_at": "2026-12-15",
     "retrieved_at": "2026-12-23T00:00:00+06:00",
-    "verification_status": "pending_review",
-    "review_note": "আটটি বিভাগীয় PDF শনাক্ত হয়েছে। প্রতিটি জেলার ৩০ দিনের তথ্য মূল PDF-এর সঙ্গে মিলিয়ে যাচাই না করা পর্যন্ত কোনো সময় অ্যাপে প্রকাশ করা হবে না।",
+    "verification_status": "verified",
+    "review_note": "ঢাকা জেলার ৩০ দিনের সেহরি, ফজর ও ইফতারের তথ্য ইসলামিক ফাউন্ডেশনের ঢাকা বিভাগীয় PDF-এর ঢাকা জেলা অংশ (PDF পৃষ্ঠা ৬)-এর সঙ্গে মিলিয়ে যাচাই করা হয়েছে। অন্য জেলার তথ্য যাচাই না হওয়া পর্যন্ত প্রকাশ করা হবে না।",
     "documents": source_urls
   },
   "districts": []
 }
+dhaka_times = [
+  ("05:18", "05:21", "17:52"), ("05:17", "05:20", "17:52"),
+  ("05:17", "05:20", "17:53"), ("05:16", "05:19", "17:53"),
+  ("05:16", "05:19", "17:54"), ("05:15", "05:18", "17:55"),
+  ("05:15", "05:18", "17:55"), ("05:14", "05:17", "17:56"),
+  ("05:13", "05:17", "17:56"), ("05:13", "05:16", "17:57"),
+  ("05:12", "05:15", "17:58"), ("05:11", "05:15", "17:58"),
+  ("05:11", "05:14", "17:59"), ("05:10", "05:13", "17:59"),
+  ("05:09", "05:12", "18:00"), ("05:09", "05:12", "18:00"),
+  ("05:08", "05:11", "18:01"), ("05:07", "05:10", "18:01"),
+  ("05:06", "05:09", "18:02"), ("05:06", "05:09", "18:02"),
+  ("05:05", "05:08", "18:03"), ("05:04", "05:07", "18:03"),
+  ("05:03", "05:06", "18:04"), ("05:02", "05:05", "18:04"),
+  ("05:01", "05:04", "18:05"), ("05:00", "05:03", "18:05"),
+  ("05:00", "05:02", "18:06"), ("04:59", "05:02", "18:06"),
+  ("04:58", "05:01", "18:07"), ("04:57", "05:00", "18:07"),
+]
+start_date = date(2027, 2, 9)
+dhaka_days = []
+for index, (sehri, fajr, iftar) in enumerate(dhaka_times, start=1):
+    dhaka_days.append({
+        "ramadan_day": index,
+        "gregorian_date": (start_date + timedelta(days=index - 1)).isoformat(),
+        "sehri_end": sehri,
+        "fajr_adhan": fajr,
+        "iftar": iftar,
+        "source_page": 6,
+        "reviewed": True,
+    })
+dataset["districts"] = [{
+    "district_code": "DHA-01",
+    "district_name_bn": "ঢাকা",
+    "district_name_en": "Dhaka",
+    "official_group_name": "ঢাকা জেলা",
+    "reviewed": True,
+    "days": dhaka_days,
+}]
 (assets / "1448.json").write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 
 model = feature / "data/models/ramadan_day.dart"
