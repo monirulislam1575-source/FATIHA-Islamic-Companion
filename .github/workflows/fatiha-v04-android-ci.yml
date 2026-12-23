@@ -343,7 +343,7 @@ jobs:
           image = Image.open('docs/ui/assets/fatiha_home_portrait.webp')
           image.verify()
           image = Image.open('docs/ui/assets/fatiha_home_portrait.webp')
-          if image.format != 'WEBP' or image.width / image.height != 2:
+          if image.format != 'WEBP' or image.size != (160, 213):
               raise SystemExit(f'Unexpected approved artwork: {image.format} {image.size}')
           print('Verified committed FATIHA artwork:', image.size)
           PY
