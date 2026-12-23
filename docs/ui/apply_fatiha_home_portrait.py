@@ -24,7 +24,7 @@ replacement = """class _WelcomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AspectRatio(
-    aspectRatio: 2,
+    aspectRatio: 160 / 213,
     child: Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -64,4 +64,4 @@ if asset_line not in manifest:
     else:
         raise SystemExit('Flutter section is missing; refusing to rewrite pubspec.')
 pubspec.write_text(manifest, encoding='utf-8')
-print('Installed the committed approved artwork without editing or cropping; card preserves its full 2:1 aspect ratio.')
+print('Installed the committed approved artwork without editing or cropping; card preserves its original 160:213 portrait aspect ratio.')
