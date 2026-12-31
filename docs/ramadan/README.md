@@ -17,7 +17,7 @@ The PDFs are hosted in the Ministry of Religious Affairs / Islamic Foundation do
 | Sylhet | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/a304ac5f-c7a9-4419-9375-5c6f9396eb66.pdf |
 | Mymensingh | https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-islamicfoundation/2026/11/b66223a5-57d9-467d-9141-3d11d873cb9d.pdf |
 
-Publication was reported on 15–16 December 2026. The expected first fasting day in the timetable is 9 February 2027, subject to the national moon-sighting announcement.
+The timetable was reported by The Daily Star on 17 December 2026; the current official division PDF links are cross-checked against that publication. The expected first fasting day in the timetable is 9 February 2027, subject to the national moon-sighting announcement.
 
 ## Product rules
 - Use only Bangladesh Islamic Foundation's official district-specific rows.
@@ -33,7 +33,7 @@ Publication was reported on 15–16 December 2026. The expected first fasting da
 - Ramadan home, 64-district selector, guide, calendar screen and reminder settings are present.
 - Independent Sehri (5 minutes before published end) and Iftar reminder scheduler is present.
 - A build-time importer now creates `assets/data/ramadan/1448.json`; the fail-closed repository returns a district only when all 30 sequential rows are marked reviewed and validate.
-- Dhaka district is the first imported set: 30 daily rows, each carrying separate Sehri-end, Fajr-adhan and Iftar values transcribed from page 6 of the official Dhaka division PDF. The remaining 63 districts are not yet imported and must remain unavailable in the app.
+- Dhaka district is the first imported set: 30 daily rows, each carrying separate Sehri-end, Fajr-adhan and Iftar values transcribed from page 6 of the currently linked official Dhaka division PDF (the 17 December publication). The remaining 63 districts are not yet imported and must remain unavailable in the app.
 - The importer and documentation are committed to the Ramadan feature branch. This is source-code work only: no new APK or CI run has yet verified this change.
 
 ## Validation checklist
