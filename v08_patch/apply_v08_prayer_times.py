@@ -75,9 +75,14 @@ replacement = """class _PrayerSummaryCard extends StatelessWidget {
 }
 
 """
-h, count = re.subn(r"class _PrayerSummaryCard extends StatelessWidget \{.*?(?=class _QuickTile)", replacement, h, count=1, flags=re.S)
-if count != 1:
-    raise SystemExit("Could not safely replace homepage prayer summary card")
+if "class _PrayerSummaryCard extends StatelessWidget" in h:
+    h, count = re.subn(r"class _PrayerSummaryCard extends StatelessWidget \\{.*?(?=class _QuickTile)", replacement, h, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit("Could not safely replace homepage prayer summary card")
+elif "const HomeDateTimePanel()," in h:
+    print("Premium home already uses HomeDateTimePanel; preserving the existing redesigned home.")
+else:
+    raise SystemExit("No supported homepage prayer summary layout found; refusing unsafe patch")
 home.write_text(h, encoding="utf-8")
 
 shell = root / "lib/screens/app_shell.dart"
