@@ -24,14 +24,18 @@ patch = """  String _district = 'ঢাকা';
     final saved = prefs.getString('fatiha_ramadan_selected_district');
     final selected = _districts.contains(saved) ? saved! : _district;
     final data = await _repository.getVerifiedTimetable(selected);
-    if (data?.isReady == true) {
-      await _reminderScheduler.schedule(
-        timetable: data!,
-        sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${selected}') ?? false,
-        iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${selected}') ?? false,
-      );
-    } else {
-      await _reminderScheduler.cancelAll();
+    try {
+      if (data?.isReady == true) {
+        await _reminderScheduler.schedule(
+          timetable: data!,
+          sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${selected}') ?? false,
+          iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${selected}') ?? false,
+        );
+      } else {
+        await _reminderScheduler.cancelAll();
+      }
+    } catch (e) {
+      debugPrint('Ramadan alarms could not be restored: $e');
     }
     if (!mounted) return;
     setState(() { _district = selected; _timetable = data; _loadingTimetable = false; });
@@ -43,12 +47,16 @@ patch = """  String _district = 'ঢাকা';
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fatiha_ramadan_selected_district', value);
     final data = await _repository.getVerifiedTimetable(value);
-    if (data?.isReady == true) {
-      await _reminderScheduler.schedule(
-        timetable: data!,
-        sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${value}') ?? false,
-        iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${value}') ?? false,
-      );
+    try {
+      if (data?.isReady == true) {
+        await _reminderScheduler.schedule(
+          timetable: data!,
+          sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${value}') ?? false,
+          iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${value}') ?? false,
+        );
+      }
+    } catch (e) {
+      debugPrint('Ramadan district alarm update failed: $e');
     }
     if (!mounted) return;
     setState(() { _timetable = data; _loadingTimetable = false; });
