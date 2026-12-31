@@ -5,6 +5,7 @@ s = p.read_text(encoding="utf-8")
 imports = """import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models/ramadan_timetable.dart';
 import '../data/repositories/ramadan_timetable_repository.dart';
+import '../domain/services/ramadan_reminder_scheduler.dart';
 """
 if "shared_preferences/shared_preferences.dart" not in s:
     s = s.replace("import 'package:flutter/material.dart';\n", "import 'package:flutter/material.dart';\n" + imports, 1)
@@ -13,6 +14,7 @@ patch = """  String _district = 'ঢাকা';
   final _repository = const RamadanTimetableRepository();
   RamadanTimetable? _timetable;
   bool _loadingTimetable = true;
+  final _reminderScheduler = RamadanReminderScheduler();
 
   @override
   void initState() { super.initState(); _loadDistrictAndTimetable(); }
@@ -22,15 +24,32 @@ patch = """  String _district = 'ঢাকা';
     final saved = prefs.getString('fatiha_ramadan_selected_district');
     final selected = _districts.contains(saved) ? saved! : _district;
     final data = await _repository.getVerifiedTimetable(selected);
+    if (data?.isReady == true) {
+      await _reminderScheduler.schedule(
+        timetable: data!,
+        sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${selected}') ?? false,
+        iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${selected}') ?? false,
+      );
+    } else {
+      await _reminderScheduler.cancelAll();
+    }
     if (!mounted) return;
     setState(() { _district = selected; _timetable = data; _loadingTimetable = false; });
   }
 
   Future<void> _selectDistrict(String value) async {
+    await _reminderScheduler.cancelAll();
     setState(() { _district = value; _timetable = null; _loadingTimetable = true; });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('fatiha_ramadan_selected_district', value);
     final data = await _repository.getVerifiedTimetable(value);
+    if (data?.isReady == true) {
+      await _reminderScheduler.schedule(
+        timetable: data!,
+        sehriEnabled: prefs.getBool('fatiha_ramadan_sehri_${value}') ?? false,
+        iftarEnabled: prefs.getBool('fatiha_ramadan_iftar_${value}') ?? false,
+      );
+    }
     if (!mounted) return;
     setState(() { _timetable = data; _loadingTimetable = false; });
   }
