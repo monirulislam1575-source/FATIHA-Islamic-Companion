@@ -3,6 +3,14 @@ import re
 import shutil
 root = Path("source/fatiha_android")
 pubspec = root / "pubspec.yaml"
+screen_check = root / "lib/screens/prayer_times_screen.dart"
+manifest_check = root / "android/app/src/main/AndroidManifest.xml"
+if (screen_check.exists() and pubspec.exists() and manifest_check.exists()
+        and "_initializePrayerAlarms()" in screen_check.read_text(encoding="utf-8")
+        and "flutter_local_notifications:" in pubspec.read_text(encoding="utf-8")
+        and "ScheduledNotificationBootReceiver" in manifest_check.read_text(encoding="utf-8")):
+    print("Prayer alarms, notification dependencies, and reboot receiver are already installed; keeping existing implementation.")
+    raise SystemExit(0)
 p = pubspec.read_text(encoding="utf-8")
 deps = []
 if "  flutter_local_notifications:" not in p: deps.append("  flutter_local_notifications: ^19.4.2")
