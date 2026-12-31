@@ -35,6 +35,15 @@ class RamadanReminderScheduler {
     return exact ?? true;
   }
 
+  /// Cancels only Ramadan reminder IDs, leaving daily prayer alarms untouched.
+  Future<void> cancelAll() async {
+    await initialize();
+    for (var day = 1; day <= 30; day++) {
+      await _plugin.cancel(_sehriBase + day);
+      await _plugin.cancel(_iftarBase + day);
+    }
+  }
+
   Future<void> schedule({
     required RamadanTimetable timetable,
     required bool sehriEnabled,
