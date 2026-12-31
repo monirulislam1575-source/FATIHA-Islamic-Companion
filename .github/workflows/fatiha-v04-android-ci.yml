@@ -129,8 +129,16 @@ jobs:
           p = Path('lib/screens/app_shell.dart')
           source = p.read_text(encoding='utf-8')
           expected = 'class _AppShellState extends State<AppShell> {'
-          if expected not in source or 'IndexedStack(index: _selectedIndex, children: pages)' not in source:
+          if expected not in source:
               raise SystemExit('Unexpected AppShell structure; refusing unsafe startup patch.')
+          # The latest complete-source artifact already contains the lazy-tab implementation.
+          if ('late final List<Widget?> _pages' in source and
+                  'children: List<Widget>.generate' in source and
+                  'void _selectPage' in source):
+              print('Lazy navigation initialization is already present; keeping the existing implementation.')
+              raise SystemExit(0)
+          if 'IndexedStack(index: _selectedIndex, children: pages)' not in source:
+              raise SystemExit('Unrecognized AppShell layout; refusing unsafe startup patch.')
           updated = """import 'package:flutter/material.dart';
           import '../theme/app_theme.dart';
           import 'home_screen.dart';
